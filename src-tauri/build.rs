@@ -40,6 +40,8 @@ fn link_cef_runtime_files() {
     };
 
     let cef_dir = Path::new(&cef_dir);
+    stub_missing_angle_libraries(cef_dir);
+
     let result = link_files(cef_dir, profile_dir)
         .and_then(|()| link_files(&cef_dir.join("locales"), &profile_dir.join("locales")));
     if let Err(error) = result {
@@ -47,6 +49,31 @@ fn link_cef_runtime_files() {
             "cargo:warning=failed to place the CEF runtime files in {}: {error}",
             profile_dir.display()
         );
+    }
+}
+
+/// Workaround for the AppImage bundler in Tauri CLI 3.0.0-alpha.6, which copies a fixed list of CEF
+/// files that still names ANGLE's `libEGL.so` and `libGLESv2.so`. CEF 154's Linux distribution no
+/// longer ships them, so bundling fails with "Failed to copy cef file libEGL.so".
+///
+/// An empty placeholder isn't an ELF, so the bundler doesn't hand it to quick-sharun, and Chromium
+/// fails to load it the same way it fails to load a missing file. Remove this once the bundler
+/// stops requiring them.
+fn stub_missing_angle_libraries(cef_dir: &Path) {
+    for name in ["libEGL.so", "libGLESv2.so"] {
+        let path = cef_dir.join(name);
+        // Reruns whenever the placeholder is gone, like on a CI runner with a fresh CEF download
+        // but a cached target directory.
+        println!("cargo:rerun-if-changed={}", path.display());
+        if path.exists() {
+            continue;
+        }
+        if let Err(error) = fs::File::create(&path) {
+            println!(
+                "cargo:warning=failed to create a placeholder {}: {error}",
+                path.display()
+            );
+        }
     }
 }
 
