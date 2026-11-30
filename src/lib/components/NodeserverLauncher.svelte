@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { Button } from "$ui/button/index.js";
-	import * as Alert from "$ui/alert/index.js";
-	import { ScrollArea } from "$ui/scroll-area/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import * as Alert from "#lib/components/ui/alert/index.js";
+	import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
 
 	import { InfoIcon } from "@lucide/svelte";
 
@@ -10,7 +10,7 @@
 		nodeStatus,
 		stopNodeserver,
 		launchNodeserver
-	} from "$scripts/nodelauncher.svelte.js";
+	} from "#lib/scripts/nodelauncher.svelte.js";
 
 	let { launched, status, stdoutData, stderrData } = $derived(nodeStatus?.value);
 </script>
@@ -19,24 +19,28 @@
 	<Alert.Root>
 		<InfoIcon class="size-5" />
 
-		<Alert.Description
-			><p class="font-medium">
+		<Alert.Description>
+			<p class="font-medium">
 				<span class="font-semibold">Node.js 24+</span> is required to launch a Foundry VTT server.
 				Download it at <span class="text-primary">nodejs.org</span>
-			</p></Alert.Description>
+			</p>
+		</Alert.Description>
 	</Alert.Root>
 
 	{#if launched}
 		<Button
 			onclick={async () => await stopNodeserver()}
-			variant="destructive">Stop Server</Button>
+			variant="destructive">
+			Stop Server
+		</Button>
 	{:else}
 		<Button
 			onclick={async () => await launchNodeserver()}
-			disabled={!nodeLauncher?.value?.id}
-			>{!nodeLauncher?.value?.id
+			disabled={!nodeLauncher?.value?.id}>
+			{!nodeLauncher?.value?.id
 				? "No Server Settings Loaded"
-				: `Launch Server: ${nodeLauncher?.value?.label}`}</Button>
+				: `Launch Server: ${nodeLauncher?.value?.label}`}
+		</Button>
 	{/if}
 
 	{#if status}

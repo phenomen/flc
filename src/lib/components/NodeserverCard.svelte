@@ -1,15 +1,18 @@
 <script lang="ts">
 	import { SettingsIcon, XIcon, ArrowUpToLineIcon } from "@lucide/svelte";
 
-	import { Button } from "$ui/button/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 
-	import { deleteServer, type Nodeserver } from "$scripts/nodeservers.svelte.js";
-	import { nodeLauncher } from "$scripts/nodelauncher.svelte.js";
+	import { deleteServer, type Nodeserver } from "#lib/scripts/nodeservers.svelte.js";
+	import { nodeLauncher } from "#lib/scripts/nodelauncher.svelte.js";
 
-	let { server, onEdit = $bindable((_server: Nodeserver) => {}) } = $props<{
+	let {
+		server,
+		onEdit = $bindable((_server: Nodeserver) => {})
+	}: {
 		server: Nodeserver;
 		onEdit?: (server: Nodeserver) => void;
-	}>();
+	} = $props();
 
 	$effect.pre(() => {
 		if (!server) {
@@ -37,14 +40,18 @@
 			class="hover:text-primary"
 			size="icon"
 			variant="outline"
-			title="Edit Server"><SettingsIcon /></Button>
+			title="Edit Server">
+			<SettingsIcon />
+		</Button>
 
 		<Button
 			onclick={handleDeleteServer}
 			class="hover:text-destructive"
 			variant="outline"
 			size="icon"
-			title="Delete Server"><XIcon /></Button>
+			title="Delete Server">
+			<XIcon />
+		</Button>
 	</div>
 
 	<div class="bg-accent/50 ring-border mx-2 flex h-full w-full rounded-md px-4 py-3 ring-1">

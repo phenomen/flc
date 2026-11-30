@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
+	import * as Tooltip from "#lib/components/ui/tooltip/index.js";
 	import { HatGlassesIcon } from "@lucide/svelte";
 
-	import { Button } from "$ui/button/index.js";
-	import { incognito } from "$scripts/settings.svelte.js";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { incognito } from "#lib/scripts/settings.svelte.js";
 </script>
 
 <Tooltip.Root>

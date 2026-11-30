@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { Button } from "$ui/button/index.js";
-	import { Input } from "$ui/input/index.js";
-	import { Textarea } from "$ui/textarea/index.js";
-	import { Label } from "$ui/label/index.js";
-	import * as Alert from "$ui/alert/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { Input } from "#lib/components/ui/input/index.js";
+	import { Textarea } from "#lib/components/ui/textarea/index.js";
+	import { Label } from "#lib/components/ui/label/index.js";
+	import * as Alert from "#lib/components/ui/alert/index.js";
 
 	let {
 		mode = "add",
@@ -13,7 +13,7 @@
 		order = $bindable(0),
 		error = $bindable(""),
 		onSubmit
-	} = $props<{
+	}: {
 		mode?: "add" | "edit";
 		label?: string;
 		url?: string;
@@ -21,7 +21,7 @@
 		order?: number;
 		error?: string;
 		onSubmit: () => void;
-	}>();
+	} = $props();
 </script>
 
 <form class="grid gap-4 py-2">
@@ -63,7 +63,9 @@
 	<Button
 		type="submit"
 		onclick={onSubmit}
-		class="w-full">{mode === "add" ? "Add" : "Update"} Server</Button>
+		class="w-full">
+		{mode === "add" ? "Add" : "Update"} Server
+	</Button>
 
 	{#if error}
 		<Alert.Root variant="destructive">

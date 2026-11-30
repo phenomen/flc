@@ -57,6 +57,23 @@ async fn open_webview(
     Ok(())
 }
 
+/// Windows: the system WebView2, through wry.
+#[cfg(target_os = "windows")]
+fn webview_runtime() -> tauri_runtime_wry::Wry {
+    tauri_runtime_wry::Wry::default()
+}
+
+/// macOS and Linux: Chromium, through CEF, shipped with the app.
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn webview_runtime() -> tauri_runtime_cef::Cef {
+    // The same switches Windows passes to WebView2 in `run`, so Foundry behaves alike everywhere.
+    tauri_runtime_cef::Cef::default().command_line_args([
+        ("force_high_performance_gpu", None::<&str>),
+        ("allow-insecure-localhost", None),
+        ("allow-running-insecure-content", None),
+    ])
+}
+
 #[cfg(not(mobile))]
 pub fn run() {
     #[cfg(target_os = "windows")]
@@ -67,25 +84,23 @@ pub fn run() {
         );
     }
 
-    // WebKitGTK white screen bug workaround
-    // https://github.com/khoj-ai/pipali/pull/44
+    // CEF always runs as an X11 window (XWayland under Wayland), sized by GDK_SCALE. Some desktops
+    // export GDK_SCALE=2 regardless of the monitor (Omarchy's default), which renders the whole app
+    // at double size on a 1x display, so draw at 1x. HiDPI setups where the compositor leaves
+    // XWayland unscaled can set FLC_GDK_SCALE (e.g. FLC_GDK_SCALE=2) to choose the factor.
     #[cfg(target_os = "linux")]
     unsafe {
-        for var in [
-            "WEBKIT_DISABLE_DMABUF_RENDERER",
-            "WEBKIT_DISABLE_COMPOSITING_MODE",
-        ] {
-            if std::env::var_os(var).is_none() {
-                std::env::set_var(var, "1");
-            }
-        }
+        let scale = std::env::var("FLC_GDK_SCALE").unwrap_or_else(|_| "1".into());
+        std::env::set_var("GDK_SCALE", scale);
     }
 
     tauri::Builder::default()
+        .runtime(webview_runtime())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             open_webview,

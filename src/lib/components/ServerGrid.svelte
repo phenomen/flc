@@ -2,12 +2,12 @@
 	import { fly } from "svelte/transition";
 	import { flip } from "svelte/animate";
 
-	import ServerCard from "$components/ServerCard.svelte";
-	import { servers, updateServer, type Server } from "$scripts/servers.svelte.js";
-	import * as Sheet from "$ui/sheet/index.js";
-	import * as Empty from "$ui/empty/index.js";
+	import ServerCard from "#lib/components/ServerCard.svelte";
+	import { servers, updateServer, type Server } from "#lib/scripts/servers.svelte.js";
+	import * as Sheet from "#lib/components/ui/sheet/index.js";
+	import * as Empty from "#lib/components/ui/empty/index.js";
 
-	import ServerForm from "$lib/components/ServerForm.svelte";
+	import ServerForm from "#lib/components/ServerForm.svelte";
 
 	import { SquareDashedIcon } from "@lucide/svelte";
 

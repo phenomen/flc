@@ -2,7 +2,7 @@ import { nanoid } from "nanoid";
 import { SvelteURL } from "svelte/reactivity";
 import * as z from "zod";
 
-import { PersistedStore, STORE_FILES } from "$scripts/storage.svelte.js";
+import { PersistedStore, STORE_FILES } from "#lib/scripts/storage.svelte.js";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const statusSchema = z.object({

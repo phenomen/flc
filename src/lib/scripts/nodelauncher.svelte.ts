@@ -1,4 +1,4 @@
-import type { Nodeserver } from "$scripts/nodeservers.svelte.js";
+import type { Nodeserver } from "#lib/scripts/nodeservers.svelte.js";
 import type { Child } from "@tauri-apps/plugin-shell";
 
 import { join } from "@tauri-apps/api/path";

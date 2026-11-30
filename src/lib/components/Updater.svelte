@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Update } from "@tauri-apps/plugin-updater";
-	import { open } from "@tauri-apps/plugin-shell";
+	import { openUrl } from "@tauri-apps/plugin-opener";
 
-	import { Button } from "$ui/button/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 	import { onMount } from "svelte";
 	import { check } from "@tauri-apps/plugin-updater";
 
@@ -56,12 +56,15 @@
 				<Button
 					size="sm"
 					variant="secondary"
-					onclick={installUpdate}>Update</Button>
+					onclick={installUpdate}>
+					Update
+				</Button>
 
 				<button
 					class="text-primary-foreground text-xs underline underline-offset-4"
-					onclick={() => open("https://github.com/phenomen/flc/blob/main/CHANGELOG.md")}
-					>CHANGELOG</button>
+					onclick={() => openUrl("https://github.com/phenomen/flc/blob/main/CHANGELOG.md")}>
+					CHANGELOG
+				</button>
 			{/if}
 		</div>
 	</footer>

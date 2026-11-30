@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-	import { buttonVariants } from "$ui/button/index.js";
-	import { cn } from "$lib/utils.js";
+	import * as Tooltip from "#lib/components/ui/tooltip/index.js";
+	import { buttonVariants } from "#lib/components/ui/button/index.js";
+	import { cn } from "#lib/utils.js";
 
 	import { CpuIcon } from "@lucide/svelte";
 

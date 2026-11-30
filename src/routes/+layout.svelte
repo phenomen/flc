@@ -3,10 +3,10 @@
 	import "../app.css";
 
 	import { ModeWatcher } from "mode-watcher";
-	import { registerShortcuts } from "$scripts/shortcuts.svelte.js";
-	import Header from "$components/Header.svelte";
-	import Updater from "$components/Updater.svelte";
-	import * as Tabs from "$lib/components/ui/tabs/index.js";
+	import { registerShortcuts } from "#lib/scripts/shortcuts.svelte.js";
+	import Header from "#lib/components/Header.svelte";
+	import Updater from "#lib/components/Updater.svelte";
+	import * as Tabs from "#lib/components/ui/tabs/index.js";
 
 	onMount(async () => {
 		await registerShortcuts();

@@ -1,7 +1,7 @@
 import { nanoid } from "nanoid";
 import * as z from "zod";
 
-import { PersistedStore, STORE_FILES } from "$scripts/storage.svelte.js";
+import { PersistedStore, STORE_FILES } from "#lib/scripts/storage.svelte.js";
 
 const ERROR_MESSAGES = {
 	serverName: "Please enter a server name",

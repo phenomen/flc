@@ -1,9 +1,9 @@
 <script lang="ts">
-	import * as Sheet from "$ui/sheet/index.js";
-	import { buttonVariants } from "$ui/button/index.js";
+	import * as Sheet from "#lib/components/ui/sheet/index.js";
+	import { buttonVariants } from "#lib/components/ui/button/index.js";
 
-	import { addServer } from "$scripts/nodeservers.svelte.js";
-	import NodeServerForm from "$lib/components/NodeServerForm.svelte";
+	import { addServer } from "#lib/scripts/nodeservers.svelte.js";
+	import NodeServerForm from "#lib/components/NodeServerForm.svelte";
 
 	let open = $state<boolean>(false);
 	let error = $state<string>("");
@@ -42,8 +42,9 @@
 </script>
 
 <Sheet.Root bind:open>
-	<Sheet.Trigger class={buttonVariants({ variant: "outline", class: "bg-secondary/20 w-full" })}
-		>Add Node Server</Sheet.Trigger>
+	<Sheet.Trigger class={buttonVariants({ variant: "outline", class: "bg-secondary/20 w-full" })}>
+		Add Node Server
+	</Sheet.Trigger>
 	<Sheet.Content
 		side="right"
 		class="px-2 py-4">

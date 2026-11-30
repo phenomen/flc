@@ -1,19 +1,20 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
+	import * as Tooltip from "#lib/components/ui/tooltip/index.js";
 	import { SunIcon } from "@lucide/svelte";
 
 	import { toggleMode } from "mode-watcher";
-	import { Button } from "$ui/button/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 </script>
 
 <Tooltip.Root>
-	<Tooltip.Trigger
-		><Button
+	<Tooltip.Trigger>
+		<Button
 			onclick={toggleMode}
 			variant="outline"
 			size="icon">
 			<SunIcon class="block size-5" />
-		</Button></Tooltip.Trigger>
+		</Button>
+	</Tooltip.Trigger>
 	<Tooltip.Content>
 		<p class="font-semibold">Toggle Theme</p>
 	</Tooltip.Content>

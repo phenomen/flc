@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 
-	import { Badge } from "$ui/badge/index.js";
-	import { Button } from "$ui/button/index.js";
+	import { Badge } from "#lib/components/ui/badge/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 
 	import {
 		SettingsIcon,
@@ -15,14 +15,17 @@
 		RefreshCcwIcon
 	} from "@lucide/svelte";
 
-	import type { ServerStatus, Server } from "$scripts/servers.svelte.js";
-	import { deleteServer, getServerStatus } from "$scripts/servers.svelte.js";
-	import { openWebview } from "$scripts/webview.svelte.js";
+	import type { ServerStatus, Server } from "#lib/scripts/servers.svelte.js";
+	import { deleteServer, getServerStatus } from "#lib/scripts/servers.svelte.js";
+	import { openWebview } from "#lib/scripts/webview.svelte.js";
 
-	let { server, onEdit = $bindable((_server: Server) => {}) } = $props<{
+	let {
+		server,
+		onEdit = $bindable((_server: Server) => {})
+	}: {
 		server: Server;
 		onEdit?: (server: Server) => void;
-	}>();
+	} = $props();
 
 	$effect.pre(() => {
 		if (!server) {
@@ -62,14 +65,18 @@
 			class="hover:text-primary"
 			size="icon"
 			variant="outline"
-			title="Edit Server"><SettingsIcon /></Button>
+			title="Edit Server">
+			<SettingsIcon />
+		</Button>
 
 		<Button
 			onclick={handleDeleteServer}
 			class="hover:text-destructive"
 			variant="outline"
 			size="icon"
-			title="Delete Server"><XIcon /></Button>
+			title="Delete Server">
+			<XIcon />
+		</Button>
 	</div>
 
 	<div class="bg-accent/50 ring-border mx-2 h-full w-full rounded-md px-4 py-3 ring-1">
@@ -78,7 +85,8 @@
 			<div class="text-muted-foreground flex items-center gap-1 text-xs">
 				{#if status?.partner}
 					<Badge class="bg-lime-800">
-						<ZapIcon />{status.partner}</Badge>
+						<ZapIcon />{status.partner}
+					</Badge>
 				{:else if status?.version}
 					<Badge class="bg-lime-800">
 						<ZapIcon />Online

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import * as Tooltip from "$ui/tooltip/index.js";
-	import * as Kbd from "$ui/kbd/index.js";
-	import { buttonVariants } from "$ui/button/index.js";
+	import * as Tooltip from "#lib/components/ui/tooltip/index.js";
+	import * as Kbd from "#lib/components/ui/kbd/index.js";
+	import { buttonVariants } from "#lib/components/ui/button/index.js";
 
 	import { KeyboardIcon } from "@lucide/svelte";
 </script>

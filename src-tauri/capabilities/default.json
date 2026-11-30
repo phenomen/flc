@@ -27,7 +27,6 @@
 		"global-shortcut:allow-is-registered",
 		"global-shortcut:default",
 		"shell:allow-kill",
-		"shell:allow-open",
 		"shell:allow-spawn",
 		"shell:default",
 		"updater:allow-check",
@@ -46,6 +45,7 @@
 			],
 			"sidecar": false
 		},
-		"store:default"
+		"store:default",
+		"opener:default"
 	]
 }

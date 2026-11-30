@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { open as tauriOpen } from "@tauri-apps/plugin-dialog";
 
-	import { Button } from "$ui/button/index.js";
-	import { Input } from "$ui/input/index.js";
-	import { Textarea } from "$ui/textarea/index.js";
-	import { Label } from "$ui/label/index.js";
-	import * as Alert from "$ui/alert/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
+	import { Input } from "#lib/components/ui/input/index.js";
+	import { Textarea } from "#lib/components/ui/textarea/index.js";
+	import { Label } from "#lib/components/ui/label/index.js";
+	import * as Alert from "#lib/components/ui/alert/index.js";
 
 	let {
 		mode = "add",
@@ -18,7 +18,7 @@
 		order = $bindable(0),
 		error = $bindable(""),
 		onSubmit
-	} = $props<{
+	}: {
 		mode?: "add" | "edit";
 		label?: string;
 		notes?: string;
@@ -29,7 +29,7 @@
 		order?: number;
 		error?: string;
 		onSubmit: () => void;
-	}>();
+	} = $props();
 
 	async function selectFoundryPath() {
 		const path = await tauriOpen({
@@ -71,10 +71,11 @@
 	</div>
 
 	<div class="grid gap-1.5">
-		<Label for="foundryPath"
-			>Path to main.js <span class="text-muted-foreground text-xs"
-				>(in Foundry installation directory)</span
-			></Label>
+		<Label for="foundryPath">
+			Path to main.js <span class="text-muted-foreground text-xs">
+				(in Foundry installation directory)
+			</span>
+		</Label>
 		<Input
 			id="foundryPath"
 			autocomplete="off"
@@ -84,8 +85,9 @@
 	</div>
 
 	<div class="grid gap-1.5">
-		<Label for="dataPath"
-			>Foundry User Data <span class="text-muted-foreground text-xs">(optional)</span></Label>
+		<Label for="dataPath">
+			Foundry User Data <span class="text-muted-foreground text-xs">(optional)</span>
+		</Label>
 		<Input
 			id="dataPath"
 			autocomplete="off"
@@ -105,8 +107,9 @@
 	</div>
 
 	<div class="grid gap-1.5">
-		<Label for="args"
-			>Arguments <span class="text-muted-foreground text-xs">(optional)</span></Label>
+		<Label for="args">
+			Arguments <span class="text-muted-foreground text-xs">(optional)</span>
+		</Label>
 		<Input
 			id="args"
 			autocomplete="off"
@@ -138,7 +141,9 @@
 	<Button
 		type="submit"
 		onclick={onSubmit}
-		class="w-full">{mode === "add" ? "Add" : "Update"} Server</Button>
+		class="w-full">
+		{mode === "add" ? "Add" : "Update"} Server
+	</Button>
 
 	{#if error}
 		<Alert.Root variant="destructive">

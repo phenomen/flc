@@ -2,11 +2,11 @@
 	import { fly } from "svelte/transition";
 	import { flip } from "svelte/animate";
 
-	import NodeserverCard from "$components/NodeserverCard.svelte";
-	import { nodeservers, updateServer, type Nodeserver } from "$scripts/nodeservers.svelte.js";
-	import * as Sheet from "$ui/sheet/index.js";
-	import * as Empty from "$ui/empty/index.js";
-	import NodeServerForm from "$lib/components/NodeServerForm.svelte";
+	import NodeserverCard from "#lib/components/NodeserverCard.svelte";
+	import { nodeservers, updateServer, type Nodeserver } from "#lib/scripts/nodeservers.svelte.js";
+	import * as Sheet from "#lib/components/ui/sheet/index.js";
+	import * as Empty from "#lib/components/ui/empty/index.js";
+	import NodeServerForm from "#lib/components/NodeServerForm.svelte";
 
 	import { SquareDashedIcon } from "@lucide/svelte";
 

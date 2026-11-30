@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { FileCodeCornerIcon, FileDownIcon, FileUpIcon } from "@lucide/svelte";
 
-	import * as Dialog from "$ui/dialog/index.js";
-	import * as Tooltip from "$ui/tooltip/index.js";
-	import * as Alert from "$ui/alert/index.js";
-	import { Button } from "$ui/button/index.js";
+	import * as Dialog from "#lib/components/ui/dialog/index.js";
+	import * as Tooltip from "#lib/components/ui/tooltip/index.js";
+	import * as Alert from "#lib/components/ui/alert/index.js";
+	import { Button } from "#lib/components/ui/button/index.js";
 
 	import {
 		applyServerList,
@@ -12,7 +12,7 @@
 		importServerList,
 		type ImportMode,
 		type ServerList
-	} from "$scripts/server-list.svelte.js";
+	} from "#lib/scripts/server-list.svelte.js";
 
 	let open = $state(false);
 	let step = $state<"choose" | "import">("choose");
@@ -98,16 +98,18 @@
 					variant="outline"
 					class="h-auto w-full flex-col items-start gap-0.5 py-3"
 					onclick={handleImportPick}>
-					<span class="flex items-center gap-1"
-						><FileDownIcon class="block size-5" /> Import from JSON</span>
+					<span class="flex items-center gap-1">
+						<FileDownIcon class="block size-5" /> Import from JSON
+					</span>
 					<span class="text-muted-foreground font-normal">Load servers from a file into FLC</span>
 				</Button>
 				<Button
 					variant="outline"
 					class="h-auto w-full flex-col items-start gap-0.5 py-3"
 					onclick={handleExport}>
-					<span class="flex items-center gap-1"
-						><FileUpIcon class="block size-5" /> Export to JSON</span>
+					<span class="flex items-center gap-1">
+						<FileUpIcon class="block size-5" /> Export to JSON
+					</span>
 					<span class="text-muted-foreground font-normal">Save your current servers to a file</span>
 				</Button>
 			</div>
@@ -127,8 +129,9 @@
 					class="h-auto w-full flex-col items-start gap-0.5 py-3"
 					onclick={() => handleImport("append")}>
 					<span>Append</span>
-					<span class="text-primary-foreground/80 font-normal"
-						>Keep your current lists and add new servers</span>
+					<span class="text-primary-foreground/80 font-normal">
+						Keep your current lists and add new servers
+					</span>
 				</Button>
 				<Button
 					variant="destructive"
