@@ -18,8 +18,9 @@ jobs:
             args: "--target aarch64-apple-darwin"
           - platform: "macos-latest" # for Intel based macs.
             args: "--target x86_64-apple-darwin"
-          # NSS loads these modules at runtime instead of linking them, so the AppImage bundler
-          # misses them and the app aborts with "Error initializing NSS". The paths are Ubuntu's.
+          # Libraries the app loads at runtime instead of linking, so the AppImage bundler misses
+          # them: NSS's modules (else "Error initializing NSS"), and librt, which the host's NVIDIA
+          # driver needs from the bundled glibc (else no GPU). The paths are Ubuntu's.
           - platform: "ubuntu-26.04"
             args: "--config src-tauri/tauri.appimage-ci.conf.json"
           - platform: "windows-latest"
