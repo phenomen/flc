@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 9.0.0
+
+- Linux and macOS now use CEF (Chromium) instead of WebKitGTK / Safari WebView.
+- New app design.
+- Password field for servers, with a button to copy it from the server list.
+- Migrated from shadcn-svelte to ui-sdk.
+- Migrated from Tauri v2 to Tauri v3.
+
 ## 8.0.0
 
 - Import and Export for server lists.
