@@ -1,29 +1,21 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
 	import { HatGlassesIcon } from "@lucide/svelte";
+	import { Toggle } from "@ui-sdk/svelte/toggle";
 
-	import { Button } from "$ui/button/index.js";
-	import { incognito } from "$scripts/settings.svelte.js";
+	import Tip from "#lib/components/ui/Tip.svelte";
+	import { incognito } from "#lib/scripts/settings.svelte.js";
 </script>
 
-<Tooltip.Root>
-	<Tooltip.Trigger>
-		<Button
-			onclick={() => (incognito.current = !incognito.current)}
-			class={[incognito.current && "border-primary text-primary"]}
-			variant="outline"
-			size="icon">
-			<HatGlassesIcon class="block size-5" />
-		</Button>
-	</Tooltip.Trigger>
-	<Tooltip.Content>
-		<div>
-			<p class="font-semibold">Toggle Incognito Mode</p>
-			<p>
-				New Foundry windows will open with a fresh non-shared cache. This will allow you to log in
-				as different users on the same server. You may use non-incognito for GM window and incognito
-				for Player.
-			</p>
-		</div>
-	</Tooltip.Content>
-</Tooltip.Root>
+<Tip
+	label="Incognito mode"
+	description="New Foundry windows open with a fresh, unshared cache, so you can sign in as different users on the same server. For example, a normal window for the GM and an incognito one for a player.">
+	{#snippet children(props)}
+		<Toggle
+			{...props}
+			data-variant="ghost"
+			data-size="icon"
+			bind:pressed={incognito.current}>
+			<HatGlassesIcon aria-hidden="true" />
+		</Toggle>
+	{/snippet}
+</Tip>

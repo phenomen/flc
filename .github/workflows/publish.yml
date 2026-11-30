@@ -27,11 +27,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      # Linux uses CEF: GTK 4 to compile against, and patchelf + xvfb for the AppImage
+      # bundler, which runs the app headless to find the libraries Chromium loads.
       - name: install dependencies (ubuntu only)
         if: matrix.platform == 'ubuntu-26.04' # This must match the platform value defined above.
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+          sudo apt-get install -y libgtk-4-dev patchelf xvfb
+
+      # macOS uses CEF, whose C++ wrapper library is compiled with CMake and Ninja.
+      - name: install dependencies (macos only)
+        if: matrix.platform == 'macos-latest'
+        run: brew install cmake ninja
 
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable # Set this to dtolnay/rust-toolchain@nightly
@@ -51,13 +58,11 @@ jobs:
       - name: install frontend dependencies
         run: bun install --frozen-lockfile
 
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          TAURI_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: flc-v__VERSION__ # the action automatically replaces \_\_VERSION\_\_ with the app version.
           releaseName: "FLC v__VERSION__"

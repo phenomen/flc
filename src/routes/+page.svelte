@@ -1,24 +1,41 @@
 <script lang="ts">
-	import ServerGrid from "$components/ServerGrid.svelte";
-	import NodeserverGrid from "$components/NodeserverGrid.svelte";
-	import NodeserverLauncher from "$components/NodeserverLauncher.svelte";
-	import * as Tabs from "$lib/components/ui/tabs/index.js";
-	import ServerAdd from "$components/ServerAdd.svelte";
-	import NodeserverAdd from "$components/NodeserverAdd.svelte";
+	import { TabsPanel } from "@ui-sdk/svelte/tabs";
+
+	import ServerList from "#lib/components/ServerList.svelte";
+	import NodeserverList from "#lib/components/NodeserverList.svelte";
+	import NodeserverLauncher from "#lib/components/NodeserverLauncher.svelte";
 </script>
 
-<main class="container mx-auto grid max-w-3xl gap-2 py-2">
-	<Tabs.Content
+<main class="page">
+	<TabsPanel
 		value="join"
-		class="space-y-4">
-		<ServerAdd />
-		<ServerGrid />
-	</Tabs.Content>
-	<Tabs.Content
+		class="panel">
+		<ServerList />
+	</TabsPanel>
+	<TabsPanel
 		value="launch"
-		class="space-y-4">
-		<NodeserverAdd />
+		class="panel">
 		<NodeserverLauncher />
-		<NodeserverGrid />
-	</Tabs.Content>
+		<NodeserverList />
+	</TabsPanel>
 </main>
+
+<style>
+	.page {
+		width: 100%;
+		max-width: 48rem;
+		margin-inline: auto;
+		padding: 1.5rem 1rem 4rem;
+	}
+
+	.page :global(.panel[data-slot="tabs-panel"]) {
+		display: grid;
+		gap: 1.5rem;
+		padding: 0;
+		font-size: 1rem;
+	}
+
+	.page :global(.panel[data-slot="tabs-panel"][hidden]) {
+		display: none;
+	}
+</style>

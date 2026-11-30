@@ -1,68 +1,94 @@
 <script lang="ts">
-	import type { Update } from "@tauri-apps/plugin-updater";
-	import { open } from "@tauri-apps/plugin-shell";
-
-	import { Button } from "$ui/button/index.js";
 	import { onMount } from "svelte";
-	import { check } from "@tauri-apps/plugin-updater";
+	import { check, type Update } from "@tauri-apps/plugin-updater";
+	import { openUrl } from "@tauri-apps/plugin-opener";
+	import { Button } from "@ui-sdk/svelte/button";
+	import { Progress, ProgressIndicator, ProgressTrack } from "@ui-sdk/svelte/progress";
 
-	let message = $state<string>("");
 	let update = $state<Update | null>(null);
-	let install = $state<boolean>(false);
-
-	async function checkUpdate() {
-		update = await check();
-
-		if (update) {
-			message = `A new version ${update.version} is available!`;
-			install = true;
-		}
-	}
+	let phase = $state<"available" | "downloading" | "installing" | "done">("available");
+	let downloaded = $state(0);
+	let total = $state(0);
 
 	async function installUpdate() {
-		let downloaded = 0;
-		let contentLength = 0;
-		install = false;
+		phase = "downloading";
 
 		await update?.downloadAndInstall((event) => {
 			switch (event.event) {
 				case "Started":
-					contentLength = event.data.contentLength || 0;
-					message = `Started downloading...`;
+					total = event.data.contentLength ?? 0;
 					break;
 				case "Progress":
 					downloaded += event.data.chunkLength;
-					message = `Downloaded ${downloaded} from ${contentLength}`;
 					break;
 				case "Finished":
-					message = "Download finished. Installing...";
+					phase = "installing";
 					break;
 			}
 		});
 
-		message = "Update is installed. Please restart the app.";
+		phase = "done";
 	}
 
 	onMount(async () => {
-		await checkUpdate();
+		update = await check();
 	});
 </script>
 
 {#if update}
-	<footer class="bg-primary fixed bottom-0 z-10 flex h-10 w-full align-middle">
-		<div class="my-auto flex w-full items-center justify-center space-x-3 px-4">
-			<span class="text-primary-foreground font-medium">{message}</span>
-			{#if install}
-				<Button
-					size="sm"
-					variant="secondary"
-					onclick={installUpdate}>Update</Button>
-
-				<button
-					class="text-primary-foreground text-xs underline underline-offset-4"
-					onclick={() => open("https://github.com/phenomen/flc/blob/main/CHANGELOG.md")}
-					>CHANGELOG</button>
-			{/if}
-		</div>
+	<footer class="updater">
+		{#if phase === "available"}
+			<p>FLC {update.version} is available.</p>
+			<Button
+				data-variant="solid"
+				data-size="sm"
+				onclick={installUpdate}>
+				Update
+			</Button>
+			<Button
+				data-variant="ghost"
+				data-size="sm"
+				onclick={() => openUrl("https://github.com/phenomen/flc/blob/main/CHANGELOG.md")}>
+				Changelog
+			</Button>
+		{:else if phase === "downloading"}
+			<p>Downloading FLC {update.version}…</p>
+			<Progress
+				class="progress"
+				aria-label="Download progress"
+				value={total ? downloaded : null}
+				max={total || 100}>
+				<ProgressTrack>
+					<ProgressIndicator />
+				</ProgressTrack>
+			</Progress>
+		{:else if phase === "installing"}
+			<p>Installing…</p>
+		{:else}
+			<p>Update installed. Restart FLC to finish.</p>
+		{/if}
 	</footer>
 {/if}
+
+<style>
+	.updater {
+		position: fixed;
+		inset-inline: 0;
+		bottom: 0;
+		z-index: 10;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		height: 3rem;
+		padding-inline: 1rem;
+		border-top: 1px solid var(--border);
+		background: var(--rail);
+		font-size: 0.875rem;
+	}
+
+	.updater :global(.progress[data-slot="progress"]) {
+		width: 12rem;
+		min-width: 0;
+	}
+</style>

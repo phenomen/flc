@@ -1,57 +1,58 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-	import { buttonVariants } from "$ui/button/index.js";
-	import { cn } from "$lib/utils.js";
-
 	import { CpuIcon } from "@lucide/svelte";
+	import { Button } from "@ui-sdk/svelte/button";
 
-	let glEnabled = $state(false);
-	let highPerf = $state(false);
+	import Tip from "#lib/components/ui/Tip.svelte";
 
-	function checkWebGL() {
-		let canvas = document.createElement("canvas");
-
-		let gl = canvas.getContext("webgl2", {
+	function detectWebGL() {
+		const gl = document.createElement("canvas").getContext("webgl2", {
 			powerPreference: "high-performance"
 		});
 
-		if (gl) {
-			glEnabled = true;
-			if (gl.getContextAttributes()?.powerPreference === "high-performance") highPerf = true;
-		}
+		return {
+			webgl: Boolean(gl),
+			highPerformance: gl?.getContextAttributes()?.powerPreference === "high-performance"
+		};
 	}
 
-	checkWebGL();
+	const { webgl, highPerformance } = detectWebGL();
+	const status = webgl && highPerformance ? "ok" : webgl ? "partial" : "missing";
 </script>
 
-<Tooltip.Root>
-	<Tooltip.Trigger>
-		<div
-			class={cn(
-				buttonVariants({ variant: "ghost", size: "icon", class: "hover:cursor-help" }),
-				" text-lime-600 hover:text-lime-500",
-				!glEnabled && !highPerf && "border-destructive text-destructive hover:text-destructive"
-			)}>
-			<CpuIcon class="block size-5" />
-		</div>
-	</Tooltip.Trigger>
-	<Tooltip.Content>
-		<div class="grid gap-2 text-center">
-			<span>
-				{#if glEnabled}
-					WebGL2 is available.
-				{:else}
-					WebGL2 is not available.
-				{/if}
-			</span>
+<Tip
+	label="Graphics"
+	description={[
+		webgl ? "WebGL2 is available." : "WebGL2 is not available.",
+		highPerformance
+			? "A high-performance GPU is available."
+			: "A high-performance GPU is not available."
+	].join(" ")}>
+	{#snippet children(props)}
+		<Button
+			{...props}
+			class="webgl"
+			data-status={status}
+			data-variant="ghost"
+			data-size="icon">
+			<CpuIcon aria-hidden="true" />
+		</Button>
+	{/snippet}
+</Tip>
 
-			<span>
-				{#if highPerf}
-					High-performance GPU is available.
-				{:else}
-					High-performance GPU is not available.
-				{/if}
-			</span>
-		</div>
-	</Tooltip.Content>
-</Tooltip.Root>
+<style>
+	:global(.webgl[data-slot="button"]) {
+		cursor: help;
+
+		&[data-status="ok"] {
+			color: var(--success);
+		}
+
+		&[data-status="partial"] {
+			color: var(--primary);
+		}
+
+		&[data-status="missing"] {
+			color: var(--destructive);
+		}
+	}
+</style>

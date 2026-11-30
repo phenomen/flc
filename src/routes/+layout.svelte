@@ -1,26 +1,36 @@
 <script lang="ts">
-	import { onMount } from "svelte";
 	import "../app.css";
+	import "@ui-sdk/core/web.css";
 
-	import { ModeWatcher } from "mode-watcher";
-	import { registerShortcuts } from "$scripts/shortcuts.svelte.js";
-	import Header from "$components/Header.svelte";
-	import Updater from "$components/Updater.svelte";
-	import * as Tabs from "$lib/components/ui/tabs/index.js";
+	import { onMount } from "svelte";
+	import { Preferences } from "@ui-sdk/svelte/preferences";
+	import { Tabs } from "@ui-sdk/svelte/tabs";
+
+	import { colorScheme } from "#lib/stores/color-scheme.js";
+	import { registerShortcuts } from "#lib/scripts/shortcuts.svelte.js";
+	import Header from "#lib/components/Header.svelte";
+	import Updater from "#lib/components/Updater.svelte";
+
+	let { children } = $props();
 
 	onMount(async () => {
 		await registerShortcuts();
 	});
-
-	let { children } = $props();
-	let tab = $state<"join" | "launch">("join");
 </script>
 
-<ModeWatcher />
+<Preferences preferences={[colorScheme]}>
+	<Tabs
+		defaultValue="join"
+		class="app">
+		<Header />
+		{@render children?.()}
+	</Tabs>
 
-<Tabs.Root bind:value={tab}>
-	<Header />
-	{@render children?.()}
-</Tabs.Root>
+	<Updater />
+</Preferences>
 
-<Updater />
+<style>
+	:global(.app[data-slot="tabs"]) {
+		min-height: 100svh;
+	}
+</style>

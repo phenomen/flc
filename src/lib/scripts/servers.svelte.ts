@@ -2,7 +2,7 @@ import { nanoid } from "nanoid";
 import { SvelteURL } from "svelte/reactivity";
 import * as z from "zod";
 
-import { PersistedStore, STORE_FILES } from "$scripts/storage.svelte.js";
+import { PersistedStore, STORE_FILES } from "#lib/scripts/storage.svelte.js";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const statusSchema = z.object({
@@ -28,6 +28,7 @@ export const ServerSchema = z.object({
 	id: z.string(),
 	label: z.string().trim().min(1, "Please enter a server name"),
 	url: z.url("Please enter a valid URL"),
+	password: z.string().optional(),
 	notes: z.string().optional(),
 	order: z.number().optional()
 });
@@ -125,4 +126,11 @@ export async function getServerStatus(url: string) {
 	const data: ServerStatus = await response.json();
 
 	return data;
+}
+
+export function reorderServers(ids: string[]) {
+	servers.current = ids
+		.map((id) => servers.current.find((server) => server.id === id))
+		.filter((server): server is Server => server !== undefined)
+		.map((server, index) => ({ ...server, order: index }));
 }

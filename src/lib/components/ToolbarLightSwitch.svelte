@@ -1,20 +1,27 @@
 <script lang="ts">
-	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-	import { SunIcon } from "@lucide/svelte";
+	import { MoonIcon, SunIcon } from "@lucide/svelte";
+	import { Button } from "@ui-sdk/svelte/button";
+	import { usePreference } from "@ui-sdk/svelte/preferences";
 
-	import { toggleMode } from "mode-watcher";
-	import { Button } from "$ui/button/index.js";
+	import Tip from "#lib/components/ui/Tip.svelte";
+	import { colorScheme } from "#lib/stores/color-scheme.js";
+
+	const scheme = usePreference(colorScheme);
+	const dark = $derived(scheme.current.resolved === "dark");
 </script>
 
-<Tooltip.Root>
-	<Tooltip.Trigger
-		><Button
-			onclick={toggleMode}
-			variant="outline"
-			size="icon">
-			<SunIcon class="block size-5" />
-		</Button></Tooltip.Trigger>
-	<Tooltip.Content>
-		<p class="font-semibold">Toggle Theme</p>
-	</Tooltip.Content>
-</Tooltip.Root>
+<Tip label="Toggle theme">
+	{#snippet children(props)}
+		<Button
+			{...props}
+			data-variant="ghost"
+			data-size="icon"
+			onclick={(event) => colorScheme.set(dark ? "light" : "dark", { reason: "press", event })}>
+			{#if dark}
+				<MoonIcon aria-hidden="true" />
+			{:else}
+				<SunIcon aria-hidden="true" />
+			{/if}
+		</Button>
+	{/snippet}
+</Tip>

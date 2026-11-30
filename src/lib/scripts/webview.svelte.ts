@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 
-import { incognito } from "$scripts/settings.svelte.js";
+import { incognito } from "#lib/scripts/settings.svelte.js";
 
 export async function openWebview(url: string, id: string, title: string) {
 	try {

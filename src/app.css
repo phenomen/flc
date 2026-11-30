@@ -1,149 +1,304 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn-svelte/tailwind.css";
+/* ui-sdk prepends its runtime <style> to <head>, so it declares the ui-sdk layer first.
+   The reset is nested inside it: rules directly in ui-sdk always beat its sublayers. */
+@layer ui-sdk, app;
+
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-@custom-variant dark (&:is(.dark *));
+:root,
+[data-color-scheme="system"] {
+	color-scheme: light dark;
+}
 
-:root {
-	--background: oklch(0.9818 0.0054 95.0986);
-	--foreground: oklch(0.3438 0.0269 95.7226);
-	--card: oklch(0.9818 0.0054 95.0986);
-	--card-foreground: oklch(0.1908 0.002 106.5859);
-	--popover: oklch(1 0 0);
-	--popover-foreground: oklch(0.2671 0.0196 98.939);
-	--primary: oklch(0.6171 0.1375 39.0427);
-	--primary-foreground: oklch(1 0 0);
-	--secondary: oklch(0.9245 0.0138 92.9892);
-	--secondary-foreground: oklch(0.4334 0.0177 98.6048);
-	--muted: oklch(0.9341 0.0153 90.239);
-	--muted-foreground: oklch(0.6059 0.0075 97.4233);
-	--accent: oklch(0.9245 0.0138 92.9892);
-	--accent-foreground: oklch(0.2671 0.0196 98.939);
-	--destructive: oklch(0.4437 0.1613 26.8994);
-	--destructive-foreground: oklch(1 0 0);
-	--border: oklch(0.8847 0.0069 97.3627);
-	--input: oklch(0.7621 0.0156 98.3528);
-	--ring: oklch(0.5937 0.1673 253.063);
-	--chart-1: oklch(0.5583 0.1276 42.9956);
-	--chart-2: oklch(0.6898 0.1581 290.4107);
-	--chart-3: oklch(0.8816 0.0276 93.128);
-	--chart-4: oklch(0.8822 0.0403 298.1792);
-	--chart-5: oklch(0.5608 0.1348 42.0584);
-	--sidebar: oklch(0.9663 0.008 98.8792);
-	--sidebar-foreground: oklch(0.359 0.0051 106.6524);
-	--sidebar-primary: oklch(0.6171 0.1375 39.0427);
-	--sidebar-primary-foreground: oklch(0.9881 0 0);
-	--sidebar-accent: oklch(0.9245 0.0138 92.9892);
-	--sidebar-accent-foreground: oklch(0.325 0 0);
-	--sidebar-border: oklch(0.9401 0 0);
-	--sidebar-ring: oklch(0.7731 0 0);
+[data-color-scheme="light"] {
+	color-scheme: light;
+}
+
+[data-color-scheme="dark"] {
+	color-scheme: dark;
+}
+
+:root,
+[data-color-scheme] {
+	--background: light-dark(#f3eee6, #141210);
+	--foreground: light-dark(#1c1916, #e7e0d4);
+	--card: light-dark(#faf7f2, #1c1916);
+	--card-foreground: var(--foreground);
+	--primary: light-dark(#b8430d, #ff6a1a);
+	--primary-foreground: light-dark(#ffffff, #1a100c);
+	--muted: light-dark(#e7e0d4, #221f1c);
+	--muted-foreground: light-dark(#5c564e, #8a8175);
+	--accent: light-dark(#e7e0d4, #2a2622);
+	--destructive: light-dark(#b42318, #e85d4c);
+	--success: light-dark(#3f6b1f, #8fbf5a);
+	--border: light-dark(#ddd4c6, #2a2622);
+	--input: light-dark(#ddd4c6, #2a2622);
+	--ring: color-mix(in oklab, var(--primary) 50%, transparent);
+	--rail: light-dark(#ebe4d8, #100e0c);
+	--console: light-dark(#1c1916, #100e0c);
+	--console-foreground: #e7e0d4;
+	--control: light-dark(
+		var(--background),
+		color-mix(in oklab, var(--input) 30%, var(--background))
+	);
+	--control-hover: light-dark(
+		var(--muted),
+		color-mix(in oklab, var(--input) 50%, var(--background))
+	);
+
 	--radius: 0.5rem;
-	--shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-	--shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
-	--shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-	--shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 1px 2px -1px hsl(0 0% 0% / 0.1);
-	--shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 2px 4px -1px hsl(0 0% 0% / 0.1);
-	--shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 4px 6px -1px hsl(0 0% 0% / 0.1);
-	--shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.1), 0 8px 10px -1px hsl(0 0% 0% / 0.1);
-	--shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
-}
-
-.dark {
-	--background: oklch(0.2679 0.0036 106.6427);
-	--foreground: oklch(0.8074 0.0142 93.0137);
-	--card: oklch(0.2679 0.0036 106.6427);
-	--card-foreground: oklch(0.9818 0.0054 95.0986);
-	--popover: oklch(0.3085 0.0035 106.6039);
-	--popover-foreground: oklch(0.9211 0.004 106.4781);
-	--primary: oklch(0.6724 0.1308 38.7559);
-	--primary-foreground: oklch(1 0 0);
-	--secondary: oklch(0.9818 0.0054 95.0986);
-	--secondary-foreground: oklch(0.3085 0.0035 106.6039);
-	--muted: oklch(0.2213 0.0038 106.707);
-	--muted-foreground: oklch(0.7713 0.0169 99.0657);
-	--accent: oklch(0.213 0.0078 95.4245);
-	--accent-foreground: oklch(0.9663 0.008 98.8792);
-	--destructive: oklch(0.6368 0.2078 25.3313);
-	--destructive-foreground: oklch(1 0 0);
-	--border: oklch(0.3618 0.0101 106.8928);
-	--input: oklch(0.4336 0.0113 100.2195);
-	--ring: oklch(0.5937 0.1673 253.063);
-	--chart-1: oklch(0.5583 0.1276 42.9956);
-	--chart-2: oklch(0.6898 0.1581 290.4107);
-	--chart-3: oklch(0.213 0.0078 95.4245);
-	--chart-4: oklch(0.3074 0.0516 289.323);
-	--chart-5: oklch(0.5608 0.1348 42.0584);
-	--sidebar: oklch(0.2357 0.0024 67.7077);
-	--sidebar-foreground: oklch(0.8074 0.0142 93.0137);
-	--sidebar-primary: oklch(0.325 0 0);
-	--sidebar-primary-foreground: oklch(0.9881 0 0);
-	--sidebar-accent: oklch(0.168 0.002 106.6177);
-	--sidebar-accent-foreground: oklch(0.8074 0.0142 93.0137);
-	--sidebar-border: oklch(0.9401 0 0);
-	--sidebar-ring: oklch(0.7731 0 0);
-}
-
-@theme inline {
+	--radius-panel: 0.75rem;
 	--font-sans: "Geist Variable", sans-serif;
-	--font-heading: "Geist Variable", sans-serif;
 	--font-mono: "Geist Mono Variable", monospace;
-	--color-sidebar-ring: var(--sidebar-ring);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar: var(--sidebar);
-	--color-chart-5: var(--chart-5);
-	--color-chart-4: var(--chart-4);
-	--color-chart-3: var(--chart-3);
-	--color-chart-2: var(--chart-2);
-	--color-chart-1: var(--chart-1);
-	--color-ring: var(--ring);
-	--color-input: var(--input);
-	--color-border: var(--border);
-	--color-destructive: var(--destructive);
-	--color-accent-foreground: var(--accent-foreground);
-	--color-accent: var(--accent);
-	--color-muted-foreground: var(--muted-foreground);
-	--color-muted: var(--muted);
-	--color-secondary-foreground: var(--secondary-foreground);
-	--color-secondary: var(--secondary);
-	--color-primary-foreground: var(--primary-foreground);
-	--color-primary: var(--primary);
-	--color-popover-foreground: var(--popover-foreground);
-	--color-popover: var(--popover);
-	--color-card-foreground: var(--card-foreground);
-	--color-card: var(--card);
-	--color-foreground: var(--foreground);
-	--color-background: var(--background);
-	--radius-sm: calc(var(--radius) * 0.6);
-	--radius-md: calc(var(--radius) * 0.8);
-	--radius-lg: var(--radius);
-	--radius-xl: calc(var(--radius) * 1.4);
-	--radius-2xl: calc(var(--radius) * 1.8);
-	--radius-3xl: calc(var(--radius) * 2.2);
-	--radius-4xl: calc(var(--radius) * 2.6);
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+	--ui-background: var(--background);
+	--ui-foreground: var(--foreground);
+	--ui-muted: var(--muted);
+	--ui-muted-foreground: var(--muted-foreground);
+	--ui-border: var(--border);
+	--ui-input: var(--input);
+	--ui-primary: var(--primary);
+	--ui-primary-foreground: var(--primary-foreground);
+	--ui-destructive: var(--destructive);
+	--ui-ring: var(--ring);
+	--ui-ring-border: var(--primary);
+	--ui-radius: var(--radius);
+	--ui-font-sans: var(--font-sans);
+	--ui-font-mono: var(--font-mono);
+	--ui-font-size: 0.875rem;
 }
 
-@layer base {
-	* {
-		@apply border-border;
+@layer ui-sdk.reset {
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+		margin: 0;
+		padding: 0;
+		border: 0 solid var(--border);
+	}
+
+	html {
+		font-family: var(--font-sans);
+		line-height: 1.5;
+		-webkit-text-size-adjust: 100%;
+		caret-color: var(--primary);
+		scrollbar-color: var(--border) transparent;
 	}
 
 	body {
-		@apply bg-background text-foreground;
+		min-height: 100svh;
+		background: var(--background);
+		color: var(--foreground);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
 	}
 
-	button:not([disabled]),
-	[role="button"]:not([disabled]) {
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-size: inherit;
+		font-weight: inherit;
+		text-wrap: balance;
+	}
+
+	ol,
+	ul,
+	menu {
+		list-style: none;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: inherit;
+	}
+
+	img,
+	svg,
+	video,
+	canvas {
+		display: block;
+		vertical-align: middle;
+	}
+
+	img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	button,
+	input,
+	select,
+	optgroup,
+	textarea {
+		font: inherit;
+		color: inherit;
+		background: transparent;
+	}
+
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
 		cursor: pointer;
 	}
 
-	.kbd {
-		@apply bg-secondary text-secondary-foreground pointer-events-none inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono font-medium opacity-100 select-none;
+	[hidden]:not([hidden="until-found"]) {
+		display: none !important;
+	}
+
+	::selection {
+		background-color: color-mix(in oklab, var(--primary) 35%, transparent);
+	}
+
+	::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+
+	::-webkit-scrollbar-thumb {
+		background-color: var(--border);
+		border: 2px solid transparent;
+		border-radius: 999px;
+		background-clip: padding-box;
+	}
+
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+}
+
+@layer app {
+	:where(a:not([data-slot])) {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	/* Outline controls get a faint fill so their edges stay visible on the dark ground. */
+	:is(
+		[data-slot="button"],
+		[data-slot="toggle"],
+		[data-slot="input"],
+		[data-slot="textarea"],
+		[data-slot="input-group"],
+		[data-slot="password-input"],
+		[data-slot="number-input-control"],
+		[data-slot="number-input-decrement"],
+		[data-slot="number-input-increment"],
+		[data-slot="dialog-trigger"],
+		[data-slot="dialog-close"],
+		[data-slot="alert-dialog-close"],
+		[data-slot="popover-trigger"]
+	):not([data-variant], [data-pressed]) {
+		background: var(--control);
+
+		&:is(button, [role="button"]):hover:not([data-disabled]) {
+			background: var(--control-hover);
+		}
+	}
+
+	[data-slot="input-group"] [data-slot="input"] {
+		background: transparent;
+	}
+
+	[data-slot="toggle"][data-pressed] {
+		border-color: var(--primary);
+		background: color-mix(in oklab, var(--primary) 12%, var(--background));
+		color: var(--primary);
+	}
+
+	:is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
+		border-radius: var(--radius-panel);
+		background: var(--card);
+	}
+
+	:is([data-slot="dialog-title"], [data-slot="alert-dialog-title"]) {
+		font-size: 1rem;
+		font-weight: 500;
+		letter-spacing: -0.01em;
+	}
+
+	:is([data-slot="dialog-description"], [data-slot="alert-dialog-description"]) {
+		color: var(--muted-foreground);
+	}
+
+	:is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]) {
+		background: color-mix(in oklab, black 55%, transparent);
+	}
+
+	[data-slot="tooltip-content"] {
+		max-width: 20rem;
+		padding: 0.375rem 0.625rem;
+		font-size: 0.8125rem;
+		text-wrap: pretty;
+	}
+
+	[data-slot="popover-content"] {
+		background: var(--card);
+	}
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border-width: 0;
+}
+
+.surface {
+	border-radius: var(--radius-panel);
+	border: 1px solid var(--border);
+	background-color: var(--card);
+	color: var(--card-foreground);
+}
+
+.dialog-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+:is([data-slot="button"], [data-slot="toggle"], [data-slot$="-trigger"], [data-slot$="-close"]) {
+	/* A border the same color as the fill antialiases on top of it and makes the corners look chamfered. */
+	&[data-variant="solid"] {
+		border-color: transparent;
+	}
+
+	&[data-variant="ghost"] {
+		border-color: transparent;
+		background: transparent;
+
+		&:hover:not([data-disabled]) {
+			background: var(--accent);
+		}
+	}
+
+	&[data-size="sm"] {
+		height: 1.75rem;
+		padding-inline: 0.625rem;
+		font-size: 0.8rem;
+	}
+
+	&[data-size="lg"] {
+		height: 2.25rem;
+		padding-inline: 0.875rem;
+	}
+
+	&[data-size="icon"] {
+		width: 2rem;
+		padding: 0;
+	}
+
+	&[data-size="icon-sm"] {
+		width: 1.75rem;
+		height: 1.75rem;
+		padding: 0;
 	}
 }

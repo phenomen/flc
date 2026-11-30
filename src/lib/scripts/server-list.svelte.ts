@@ -3,8 +3,8 @@ import * as z from "zod";
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
-import { ServerSchema, servers, type Server } from "$scripts/servers.svelte.js";
-import { NodeserverSchema, nodeservers, type Nodeserver } from "$scripts/nodeservers.svelte.js";
+import { ServerSchema, servers, type Server } from "#lib/scripts/servers.svelte.js";
+import { NodeserverSchema, nodeservers, type Nodeserver } from "#lib/scripts/nodeservers.svelte.js";
 
 export const ServerListSchema = z.object({
 	servers: z.array(ServerSchema),

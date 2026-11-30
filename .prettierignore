@@ -13,6 +13,7 @@ bun.lockb
 
 # Third party
 /public
-/src/lib/components/ui
-/src/lib/utils.ts
-components.json
+
+# Vendored agent skills
+/.agents
+skills-lock.json

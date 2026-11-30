@@ -1,6 +1,6 @@
 [package]
 name = "flc"
-version = "8.0.0"
+version = "9.0.0"
 description = "Foundry Lightweight Client"
 authors = ["phenomen"]
 license = "MIT"
@@ -23,20 +23,34 @@ name = "flc_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "^2.6.3", features = [] }
-tauri-utils = "^2.9.3"
+tauri-build = { version = "3.0.0-alpha.4", features = [] }
+tauri-utils = "3.0.0-alpha.4"
 
 [dependencies]
-tauri = { version = "^2.11.5", features = ["devtools"] }
-tauri-plugin-dialog = "^2.7.2"
-tauri-plugin-shell = "^2.3.5"
-tauri-plugin-store = "^2.4.4"
-tauri-utils = "^2.9.3"
+tauri = { version = "3.0.0-alpha.6", features = [] }
+# XDG portal file dialogs on Linux: the default GTK 3 backend cannot share a process with
+# CEF, which uses GTK 4. No effect on Windows and macOS.
+tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false, features = [
+  "xdg-portal",
+] }
+tauri-plugin-shell = "3.0.0-alpha.3"
+tauri-plugin-opener = "3.0.0-alpha.3"
+tauri-plugin-store = "3.0.0-alpha.3"
+tauri-utils = "3.0.0-alpha.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rand = "^0.10.2"
+rand = "^0.10.4"
 
+# Webview runtime, selected per platform. The Tauri CLI and tauri-build detect it from
+# these target-specific tables: Windows keeps the system WebView2 (wry), while macOS and
+# Linux ship Chromium (CEF), because WKWebView and WebKitGTK are not compatible enough
+# with Foundry VTT.
+[target.'cfg(windows)'.dependencies]
+tauri-runtime-wry = { version = "3.0.0-alpha.6", features = ["devtools"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
+tauri-runtime-cef = { version = "3.0.0-alpha.7", features = ["devtools"] }
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
-tauri-plugin-global-shortcut = "^2.3.2"
-tauri-plugin-updater = "^2.10.1"
+tauri-plugin-global-shortcut = "3.0.0-alpha.3"
+tauri-plugin-updater = "3.0.0-alpha.3"

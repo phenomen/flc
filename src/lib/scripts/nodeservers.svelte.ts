@@ -1,7 +1,7 @@
 import { nanoid } from "nanoid";
 import * as z from "zod";
 
-import { PersistedStore, STORE_FILES } from "$scripts/storage.svelte.js";
+import { PersistedStore, STORE_FILES } from "#lib/scripts/storage.svelte.js";
 
 const ERROR_MESSAGES = {
 	serverName: "Please enter a server name",
@@ -81,4 +81,11 @@ export function updateServer(data: Nodeserver) {
 	});
 
 	return result;
+}
+
+export function reorderServers(ids: string[]) {
+	nodeservers.current = ids
+		.map((id) => nodeservers.current.find((server) => server.id === id))
+		.filter((server): server is Nodeserver => server !== undefined)
+		.map((server, index) => ({ ...server, order: index }));
 }
