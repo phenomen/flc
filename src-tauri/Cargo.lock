@@ -1514,7 +1514,7 @@ dependencies = [
 
 [[package]]
 name = "flc"
-version = "9.0.1"
+version = "9.0.2"
 dependencies = [
  "rand 0.10.4",
  "serde",
