@@ -7,8 +7,7 @@ export default {
 	quoteProps: "consistent",
 	singleAttributePerLine: true,
 	bracketSameLine: true,
-	plugins: ["prettier-plugin-svelte", "prettier-plugin-tailwindcss"],
-	tailwindFunctions: ["clsx", "cn"],
+	plugins: ["prettier-plugin-svelte"],
 	overrides: [
 		{
 			files: "*.svelte",

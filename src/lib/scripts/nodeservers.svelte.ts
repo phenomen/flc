@@ -82,3 +82,10 @@ export function updateServer(data: Nodeserver) {
 
 	return result;
 }
+
+export function reorderServers(ids: string[]) {
+	nodeservers.current = ids
+		.map((id) => nodeservers.current.find((server) => server.id === id))
+		.filter((server): server is Nodeserver => server !== undefined)
+		.map((server, index) => ({ ...server, order: index }));
+}

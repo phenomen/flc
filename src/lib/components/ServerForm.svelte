@@ -1,75 +1,131 @@
 <script lang="ts">
-	import { Button } from "#lib/components/ui/button/index.js";
-	import { Input } from "#lib/components/ui/input/index.js";
-	import { Textarea } from "#lib/components/ui/textarea/index.js";
-	import { Label } from "#lib/components/ui/label/index.js";
-	import * as Alert from "#lib/components/ui/alert/index.js";
+	import { untrack } from "svelte";
+	import { TriangleAlertIcon } from "@lucide/svelte";
+	import { Button } from "@ui-sdk/svelte/button";
+	import { DialogClose, DialogDescription, DialogTitle } from "@ui-sdk/svelte/dialog";
+	import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/svelte/field";
+	import { Input } from "@ui-sdk/svelte/input";
+	import {
+		PasswordInput,
+		PasswordInputControl,
+		PasswordInputToggle
+	} from "@ui-sdk/svelte/password-input";
+	import { Textarea } from "@ui-sdk/svelte/textarea";
 
-	let {
-		mode = "add",
-		label = $bindable(""),
-		url = $bindable(""),
-		notes = $bindable(""),
-		order = $bindable(0),
-		error = $bindable(""),
-		onSubmit
-	}: {
-		mode?: "add" | "edit";
-		label?: string;
-		url?: string;
-		notes?: string;
-		order?: number;
-		error?: string;
-		onSubmit: () => void;
-	} = $props();
+	import Alert from "#lib/components/ui/Alert.svelte";
+	import { addServer, updateServer, type Server } from "#lib/scripts/servers.svelte.js";
+
+	interface Props {
+		server?: Server;
+		onSaved: () => void;
+	}
+
+	let { server, onSaved }: Props = $props();
+
+	const initial = untrack(() => server);
+	let label = $state(initial?.label ?? "");
+	let url = $state(initial?.url ?? "");
+	let password = $state(initial?.password ?? "");
+	let notes = $state(initial?.notes ?? "");
+	let error = $state("");
+
+	function handleSubmit(event: SubmitEvent) {
+		event.preventDefault();
+
+		const data = { label, url, password, notes, order: initial?.order ?? 0 };
+		const result = initial ? updateServer({ ...data, id: initial.id }) : addServer(data);
+
+		if ("error" in result) {
+			error = result.error ?? "";
+			return;
+		}
+
+		onSaved();
+	}
 </script>
 
-<form class="grid gap-4 py-2">
-	<div class="grid gap-1.5">
-		<Label for="label">Label</Label>
+<div class="heading">
+	<DialogTitle>{initial ? "Edit server" : "Add server"}</DialogTitle>
+	<DialogDescription>
+		{initial ? "Customize this server's details" : "Add a Foundry VTT server by URL."}
+	</DialogDescription>
+</div>
+
+<form
+	class="form"
+	onsubmit={handleSubmit}>
+	<Field>
+		<FieldLabel>Name</FieldLabel>
 		<Input
-			id="label"
-			autocomplete="off"
 			bind:value={label}
-			placeholder="Server name" />
-	</div>
-	<div class="grid gap-1.5">
-		<Label for="url">URL</Label>
-		<Input
-			id="url"
+			required
 			autocomplete="off"
+			placeholder="My campaign" />
+		<FieldError match="valueMissing">Enter a name for the server.</FieldError>
+	</Field>
+
+	<Field>
+		<FieldLabel>URL</FieldLabel>
+		<Input
 			bind:value={url}
-			placeholder="URL or IP" />
-	</div>
-	<div class="grid gap-1.5">
-		<Label for="notes">Notes <span class="text-muted-foreground text-xs">(optional)</span></Label>
+			required
+			autocomplete="off"
+			spellcheck="false"
+			placeholder="https://example.com or http://192.168.1.10:30000" />
+		<FieldError match="valueMissing">Enter the server's URL.</FieldError>
+	</Field>
+
+	<Field>
+		<FieldLabel>Password</FieldLabel>
+		<PasswordInput
+			bind:value={password}
+			autoComplete="off">
+			<PasswordInputControl spellcheck="false" />
+			<PasswordInputToggle aria-label="Show password" />
+		</PasswordInput>
+		<FieldDescription>Optional</FieldDescription>
+	</Field>
+
+	<Field>
+		<FieldLabel>Notes</FieldLabel>
 		<Textarea
-			id="notes"
 			bind:value={notes}
-			rows={2}
-			placeholder="Notes, passwords, etc." />
-	</div>
-	{#if mode === "edit"}
-		<div class="grid gap-1.5">
-			<Label for="order">Order <span class="text-muted-foreground text-xs">(optional)</span></Label>
-			<Input
-				id="order"
-				type="number"
-				min={0}
-				bind:value={order}
-				placeholder="Lower number is higher order" />
-		</div>
-	{/if}
-	<Button
-		type="submit"
-		onclick={onSubmit}
-		class="w-full">
-		{mode === "add" ? "Add" : "Update"} Server
-	</Button>
+			autoResize
+			rows={2} />
+		<FieldDescription>Optional</FieldDescription>
+	</Field>
 
 	{#if error}
-		<Alert.Root variant="destructive">
-			<Alert.Description>{error}</Alert.Description>
-		</Alert.Root>
+		<Alert
+			variant="destructive"
+			icon={TriangleAlertIcon}>
+			{error}
+		</Alert>
 	{/if}
+
+	<div class="dialog-actions">
+		<DialogClose>Cancel</DialogClose>
+		<Button
+			type="submit"
+			data-variant="solid">
+			{initial ? "Save changes" : "Add server"}
+		</Button>
+	</div>
 </form>
+
+<style>
+	.heading {
+		display: grid;
+		gap: 0.375rem;
+	}
+
+	.form {
+		display: grid;
+		gap: 1rem;
+	}
+
+	.form :global([data-slot="textarea"]) {
+		min-height: 4rem;
+		max-height: 12rem;
+	}
+</style>

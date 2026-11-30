@@ -1,11 +1,18 @@
 <script lang="ts">
-	import { FileCodeCornerIcon, FileDownIcon, FileUpIcon } from "@lucide/svelte";
+	import { FileCodeCornerIcon, FileDownIcon, FileUpIcon, TriangleAlertIcon } from "@lucide/svelte";
+	import { Button } from "@ui-sdk/svelte/button";
+	import {
+		Dialog,
+		DialogBackdrop,
+		DialogClose,
+		DialogContent,
+		DialogDescription,
+		DialogTitle,
+		DialogTrigger
+	} from "@ui-sdk/svelte/dialog";
 
-	import * as Dialog from "#lib/components/ui/dialog/index.js";
-	import * as Tooltip from "#lib/components/ui/tooltip/index.js";
-	import * as Alert from "#lib/components/ui/alert/index.js";
-	import { Button } from "#lib/components/ui/button/index.js";
-
+	import Alert from "#lib/components/ui/Alert.svelte";
+	import Tip from "#lib/components/ui/Tip.svelte";
 	import {
 		applyServerList,
 		exportServerList,
@@ -15,139 +22,168 @@
 	} from "#lib/scripts/server-list.svelte.js";
 
 	let open = $state(false);
-	let step = $state<"choose" | "import">("choose");
 	let error = $state("");
 	let pending = $state<ServerList | null>(null);
 
+	function plural(count: number, word: string) {
+		return `${count} ${word}${count === 1 ? "" : "s"}`;
+	}
+
 	function reset() {
-		step = "choose";
 		error = "";
 		pending = null;
 	}
 
-	function openDialog() {
-		reset();
-		open = true;
-	}
-
 	async function handleExport() {
 		error = "";
-		open = false;
 		const result = await exportServerList();
 
 		if (result.success) {
-			reset();
+			open = false;
 			return;
 		}
 
-		open = true;
-		if ("cancelled" in result) return;
-		error = result.error;
+		if (!("cancelled" in result)) error = result.error;
 	}
 
 	async function handleImportPick() {
 		error = "";
-		open = false;
 		const result = await importServerList();
 
-		open = true;
-		if (!result.success) {
-			if ("cancelled" in result) return;
-			error = result.error;
-			pending = null;
+		if (result.success) {
+			pending = result.data;
 			return;
 		}
 
-		pending = result.data;
-		step = "import";
+		if (!("cancelled" in result)) error = result.error;
 	}
 
 	function handleImport(mode: ImportMode) {
 		if (!pending) return;
 		applyServerList(pending, mode);
 		open = false;
-		reset();
 	}
 </script>
 
-<Tooltip.Root>
-	<Tooltip.Trigger>
-		<Button
-			onclick={openDialog}
-			variant="outline"
-			size="icon"
-			aria-label="Import/Export Servers">
-			<FileCodeCornerIcon class="block size-5" />
-		</Button>
-	</Tooltip.Trigger>
-	<Tooltip.Content>
-		<p class="font-semibold">Import/Export Servers</p>
-	</Tooltip.Content>
-</Tooltip.Root>
+<Dialog
+	bind:open
+	onOpenChangeComplete={(isOpen) => !isOpen && reset()}>
+	<Tip label="Import or export servers">
+		{#snippet children(props)}
+			<DialogTrigger
+				{...props}
+				data-variant="ghost"
+				data-size="icon">
+				<FileCodeCornerIcon aria-hidden="true" />
+			</DialogTrigger>
+		{/snippet}
+	</Tip>
+	<DialogBackdrop />
+	<DialogContent>
+		{#if pending}
+			<div class="heading">
+				<DialogTitle>Import servers</DialogTitle>
+				<DialogDescription>
+					This file has {plural(pending.servers.length, "remote server")} and
+					{plural(pending.nodeservers.length, "local server")}.
+				</DialogDescription>
+			</div>
 
-<Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-md">
-		{#if step === "choose"}
-			<Dialog.Header>
-				<Dialog.Title>Import / Export Servers</Dialog.Title>
-				<Dialog.Description>Save or load your server list.</Dialog.Description>
-			</Dialog.Header>
-
-			<div class="grid gap-2">
+			<div class="choices">
 				<Button
-					variant="outline"
-					class="h-auto w-full flex-col items-start gap-0.5 py-3"
-					onclick={handleImportPick}>
-					<span class="flex items-center gap-1">
-						<FileDownIcon class="block size-5" /> Import from JSON
-					</span>
-					<span class="text-muted-foreground font-normal">Load servers from a file into FLC</span>
+					class="choice"
+					onclick={() => handleImport("append")}>
+					<span class="choice-title">Append</span>
+					<span class="choice-description">Keep your current servers and add these</span>
 				</Button>
 				<Button
-					variant="outline"
-					class="h-auto w-full flex-col items-start gap-0.5 py-3"
-					onclick={handleExport}>
-					<span class="flex items-center gap-1">
-						<FileUpIcon class="block size-5" /> Export to JSON
-					</span>
-					<span class="text-muted-foreground font-normal">Save your current servers to a file</span>
+					class="choice"
+					data-variant="destructive"
+					onclick={() => handleImport("replace")}>
+					<span class="choice-title">Replace</span>
+					<span class="choice-description">Overwrite your current servers</span>
 				</Button>
 			</div>
-		{:else if pending}
-			<Dialog.Header>
-				<Dialog.Title>Import Servers</Dialog.Title>
-				<Dialog.Description>
-					This file contains {pending.servers.length} remote
-					{pending.servers.length === 1 ? "server" : "servers"} and
-					{pending.nodeservers.length} local
-					{pending.nodeservers.length === 1 ? "server" : "servers"}.
-				</Dialog.Description>
-			</Dialog.Header>
+		{:else}
+			<div class="heading">
+				<DialogTitle>Import or export servers</DialogTitle>
+				<DialogDescription>Save your server list to a file, or load one.</DialogDescription>
+			</div>
 
-			<div class="grid gap-2">
+			<div class="choices">
 				<Button
-					class="h-auto w-full flex-col items-start gap-0.5 py-3"
-					onclick={() => handleImport("append")}>
-					<span>Append</span>
-					<span class="text-primary-foreground/80 font-normal">
-						Keep your current lists and add new servers
-					</span>
+					class="choice"
+					onclick={handleImportPick}>
+					<span class="choice-title"><FileDownIcon aria-hidden="true" /> Import from JSON</span>
+					<span class="choice-description">Load servers from a file into FLC</span>
 				</Button>
 				<Button
-					variant="destructive"
-					class="h-auto w-full flex-col items-start gap-0.5 py-3"
-					onclick={() => handleImport("replace")}>
-					<span>Replace</span>
-					<span class="font-normal opacity-80">Overwrite your current servers</span>
+					class="choice"
+					onclick={handleExport}>
+					<span class="choice-title"><FileUpIcon aria-hidden="true" /> Export to JSON</span>
+					<span class="choice-description">Save your current servers to a file</span>
 				</Button>
 			</div>
 		{/if}
 
 		{#if error}
-			<Alert.Root variant="destructive">
-				<Alert.Title>Something went wrong</Alert.Title>
-				<Alert.Description class="whitespace-pre-wrap">{error}</Alert.Description>
-			</Alert.Root>
+			<Alert
+				variant="destructive"
+				icon={TriangleAlertIcon}
+				title="Something went wrong">
+				{error}
+			</Alert>
 		{/if}
-	</Dialog.Content>
-</Dialog.Root>
+
+		<div class="dialog-actions">
+			<DialogClose>{pending ? "Cancel" : "Close"}</DialogClose>
+		</div>
+	</DialogContent>
+</Dialog>
+
+<style>
+	.heading {
+		display: grid;
+		gap: 0.375rem;
+	}
+
+	.choices {
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	.choices :global(.choice[data-slot="button"]) {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.125rem;
+		height: auto;
+		padding: 0.75rem 1rem;
+		text-align: start;
+		white-space: normal;
+	}
+
+	.choice-title {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+
+		& :global(svg) {
+			width: 1rem;
+			height: 1rem;
+		}
+	}
+
+	.choice-description {
+		color: var(--muted-foreground);
+		font-weight: 400;
+	}
+
+	.choices :global([data-variant="destructive"] .choice-description) {
+		color: inherit;
+		opacity: 0.85;
+	}
+
+	.choices :global([data-pending]) {
+		cursor: progress;
+	}
+</style>
