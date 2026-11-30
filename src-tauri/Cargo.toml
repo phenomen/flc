@@ -1,6 +1,6 @@
 [package]
 name = "flc"
-version = "9.0.3"
+version = "9.0.4"
 description = "Foundry Lightweight Client"
 authors = ["phenomen"]
 license = "MIT"
