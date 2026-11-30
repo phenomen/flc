@@ -60,6 +60,11 @@ jobs:
 
       - uses: tauri-apps/tauri-action@v1
         env:
+          # The AppImage bundler's quick-sharun.sh still downloads these helper sources from
+          # pkgforge-dev/Anylinux-AppImages, which moved them away (404). Use the fork the bundler
+          # takes quick-sharun.sh itself from, which still has them.
+          ANYLINUX_LIB_SOURCE: https://raw.githubusercontent.com/FabianLars/Anylinux-AppImages/refs/heads/main/useful-tools/lib/anylinux.c
+          GTK_CLASS_FIX_SOURCE: https://raw.githubusercontent.com/FabianLars/Anylinux-AppImages/refs/heads/main/useful-tools/lib/gtk-class-fix.c
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
