@@ -53,8 +53,6 @@ fn link_cef_runtime_files() {
 /// Hard-links (or, across filesystems, copies) every file directly inside `src` into `dest`,
 /// skipping files that are already in place.
 fn link_files(src: &Path, dest: &Path) -> io::Result<()> {
-    use std::os::unix::fs::MetadataExt;
-
     fs::create_dir_all(dest)?;
     for entry in fs::read_dir(src)? {
         let entry = entry?;
@@ -64,8 +62,7 @@ fn link_files(src: &Path, dest: &Path) -> io::Result<()> {
         }
         let target = dest.join(entry.file_name());
         if let Ok(existing) = fs::metadata(&target) {
-            let same_file = existing.dev() == source.dev() && existing.ino() == source.ino();
-            if same_file || existing.len() == source.len() {
+            if existing.len() == source.len() {
                 continue;
             }
             fs::remove_file(&target)?;
