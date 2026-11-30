@@ -5,7 +5,8 @@
 				"files": {
 					"/usr/lib/libsoftokn3.so": "/usr/lib/x86_64-linux-gnu/libsoftokn3.so",
 					"/usr/lib/libfreeblpriv3.so": "/usr/lib/x86_64-linux-gnu/libfreeblpriv3.so",
-					"/usr/lib/libnssckbi.so": "/usr/lib/x86_64-linux-gnu/libnssckbi.so"
+					"/usr/lib/libnssckbi.so": "/usr/lib/x86_64-linux-gnu/libnssckbi.so",
+					"/usr/lib/librt.so.1": "/usr/lib/x86_64-linux-gnu/librt.so.1"
 				}
 			}
 		}
