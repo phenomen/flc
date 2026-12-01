@@ -1,0 +1,60 @@
+name: "test-linux"
+
+# Quick Linux-only build for testing: push to the `test` branch (or run it by hand), then download
+# the AppImage from the run's artifacts. Nothing is released. Keep the steps in sync with publish.yml.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test
+
+concurrency:
+  group: test-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v6
+
+      # Linux uses CEF: GTK 4 to compile against, and patchelf + xvfb for the AppImage
+      # bundler, which runs the app headless to find the libraries Chromium loads.
+      - name: install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libglx-mesa0 patchelf xvfb
+
+      - name: install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: install frontend dependencies
+        run: bun install --frozen-lockfile
+
+      # Without a tag or release, tauri-action only builds.
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          # See publish.yml.
+          ANYLINUX_LIB_SOURCE: https://raw.githubusercontent.com/FabianLars/Anylinux-AppImages/refs/heads/main/useful-tools/lib/anylinux.c
+          GTK_CLASS_FIX_SOURCE: https://raw.githubusercontent.com/FabianLars/Anylinux-AppImages/refs/heads/main/useful-tools/lib/gtk-class-fix.c
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          args: "--config src-tauri/tauri.appimage-ci.conf.json"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FLC-AppImage-${{ github.sha }}
+          path: src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          compression-level: 0 # already compressed
+          retention-days: 7
