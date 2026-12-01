@@ -19,8 +19,10 @@ jobs:
           - platform: "macos-latest" # for Intel based macs.
             args: "--target x86_64-apple-darwin"
           # Libraries the app loads at runtime instead of linking, so the AppImage bundler misses
-          # them: NSS's modules (else "Error initializing NSS"), and librt, which the host's NVIDIA
-          # driver needs from the bundled glibc (else no GPU). The paths are Ubuntu's.
+          # them: NSS's modules (else "Error initializing NSS"); librt, which the host's NVIDIA
+          # driver needs from the bundled glibc (else no GPU); and Mesa's GLX driver for AMD and
+          # Intel GPUs, as the host's one needs a newer glibc than the bundled one on rolling
+          # distros (else no GPU). The paths are Ubuntu's.
           - platform: "ubuntu-26.04"
             args: "--config src-tauri/tauri.appimage-ci.conf.json"
           - platform: "windows-latest"
@@ -36,7 +38,7 @@ jobs:
         if: matrix.platform == 'ubuntu-26.04' # This must match the platform value defined above.
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev patchelf xvfb
+          sudo apt-get install -y libgtk-4-dev libglx-mesa0 patchelf xvfb
 
       # macOS uses CEF, whose C++ wrapper library is compiled with CMake and Ninja.
       - name: install dependencies (macos only)
