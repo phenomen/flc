@@ -84,14 +84,20 @@ pub fn run() {
         );
     }
 
-    // CEF always runs as an X11 window (XWayland under Wayland), sized by GDK_SCALE. Some desktops
-    // export GDK_SCALE=2 regardless of the monitor (Omarchy's default), which renders the whole app
-    // at double size on a 1x display, so draw at 1x. HiDPI setups where the compositor leaves
-    // XWayland unscaled can set FLC_GDK_SCALE (e.g. FLC_GDK_SCALE=2) to choose the factor.
+    // CEF always runs as an X11 window (XWayland under Wayland):
+    // - Clear `EGL_PLATFORM` so an inherited `EGL_PLATFORM=wayland` doesn't clash with X11 EGL.
+    // - Under Wayland, some desktops export `GDK_SCALE=2` regardless of the monitor (Omarchy's
+    //   default), which renders XWayland apps at double size on a 1x display, so default to 1x
+    //   there while leaving pure X11 HiDPI setups alone. `FLC_GDK_SCALE` overrides either.
     #[cfg(target_os = "linux")]
     unsafe {
-        let scale = std::env::var("FLC_GDK_SCALE").unwrap_or_else(|_| "1".into());
-        std::env::set_var("GDK_SCALE", scale);
+        std::env::remove_var("EGL_PLATFORM");
+
+        if let Ok(scale) = std::env::var("FLC_GDK_SCALE") {
+            std::env::set_var("GDK_SCALE", scale);
+        } else if std::env::var_os("WAYLAND_DISPLAY").is_some_and(|v| !v.is_empty()) {
+            std::env::set_var("GDK_SCALE", "1");
+        }
     }
 
     tauri::Builder::default()
