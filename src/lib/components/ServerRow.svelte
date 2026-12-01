@@ -99,7 +99,7 @@
 					pendingAnnouncement="Checking"
 					onclick={refresh}>
 					<RefreshCwIcon aria-hidden="true" />
-					Check again
+					Check
 				</Button>
 			{/if}
 		</div>
