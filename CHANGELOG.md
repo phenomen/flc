@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 9.0.7
+
+- Bundled missing Mesa EGL, PulseAudio, and glibc compatibility libraries in the Linux AppImage (workaround for tauri-apps/tauri#16700).
+
 ## 9.0.6
 
 - Fixed AMD/Mesa hardware acceleration.

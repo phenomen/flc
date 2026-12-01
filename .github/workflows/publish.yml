@@ -18,11 +18,12 @@ jobs:
             args: "--target aarch64-apple-darwin"
           - platform: "macos-latest" # for Intel based macs.
             args: "--target x86_64-apple-darwin"
-          # Libraries the app loads at runtime instead of linking, so the AppImage bundler misses
-          # them: NSS's modules (else "Error initializing NSS"); librt, which the host's NVIDIA
-          # driver needs from the bundled glibc (else no GPU); and Mesa's GLX driver for AMD and
-          # Intel GPUs, as the host's one needs a newer glibc than the bundled one on rolling
-          # distros (else no GPU). The paths are Ubuntu's.
+          # Workaround for tauri-apps/tauri#16700: quick-sharun.sh drops DEPLOY_* libraries, so
+          # bundle the ones loaded at runtime instead of linked: NSS modules (else "Error
+          # initializing NSS"); glibc compat libs (librt/libutil/libresolv) that host drivers
+          # like NVIDIA need from the bundled glibc; Mesa's GLX/EGL drivers for AMD and Intel
+          # GPUs (else host Mesa/LLVM fails on bundled glibc); and PulseAudio for Chromium audio
+          # (covers both PulseAudio and PipeWire via pipewire-pulse). The paths are Ubuntu's.
           - platform: "ubuntu-26.04"
             args: "--config src-tauri/tauri.appimage-ci.conf.json"
           - platform: "windows-latest"
@@ -32,13 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # Linux uses CEF: GTK 4 to compile against, and patchelf + xvfb for the AppImage
-      # bundler, which runs the app headless to find the libraries Chromium loads.
+      # Linux uses CEF: GTK 4 to compile against, Mesa GLX/EGL + PulseAudio for AppImage
+      # bundling, and patchelf + xvfb for quick-sharun (which traces dlopened Chromium libs).
       - name: install dependencies (ubuntu only)
         if: matrix.platform == 'ubuntu-26.04' # This must match the platform value defined above.
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libglx-mesa0 patchelf xvfb
+          sudo apt-get install -y libgtk-4-dev libglx-mesa0 libegl-mesa0 libpulse0 patchelf xvfb
 
       # macOS uses CEF, whose C++ wrapper library is compiled with CMake and Ninja.
       - name: install dependencies (macos only)

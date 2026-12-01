@@ -7,7 +7,11 @@
 					"/usr/lib/libfreeblpriv3.so": "/usr/lib/x86_64-linux-gnu/libfreeblpriv3.so",
 					"/usr/lib/libnssckbi.so": "/usr/lib/x86_64-linux-gnu/libnssckbi.so",
 					"/usr/lib/librt.so.1": "/usr/lib/x86_64-linux-gnu/librt.so.1",
-					"/usr/lib/libGLX_mesa.so.0": "/usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0"
+					"/usr/lib/libutil.so.1": "/usr/lib/x86_64-linux-gnu/libutil.so.1",
+					"/usr/lib/libresolv.so.2": "/usr/lib/x86_64-linux-gnu/libresolv.so.2",
+					"/usr/lib/libGLX_mesa.so.0": "/usr/lib/x86_64-linux-gnu/libGLX_mesa.so.0",
+					"/usr/lib/libEGL_mesa.so.0": "/usr/lib/x86_64-linux-gnu/libEGL_mesa.so.0",
+					"/usr/lib/libpulse.so.0": "/usr/lib/x86_64-linux-gnu/libpulse.so.0"
 				}
 			}
 		}
