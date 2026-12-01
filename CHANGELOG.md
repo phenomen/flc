@@ -2,13 +2,12 @@
 
 ## 9.0.7
 
-- Bundled missing Mesa EGL, PulseAudio, and glibc compatibility libraries in the Linux AppImage (workaround for tauri-apps/tauri#16700).
-
-## 9.0.6
-
-- Fixed AMD/Mesa hardware acceleration.
+- Fixed AMD/Mesa hardware acceleration (GLX and EGL).
 - Fixed NVIDIA on Arch (CachyOS, Omarchy, etc).
-- Improve hardware acceleration detection.
+- Bundled missing PulseAudio and glibc compatibility libraries in the Linux AppImage (workaround for tauri-apps/tauri#16700).
+- Cleared inherited `EGL_PLATFORM` on Linux and scoped the `GDK_SCALE=1` override to Wayland/XWayland sessions so pure X11 HiDPI scaling is preserved.
+- Handled global shortcut registration failures gracefully on Linux.
+- Improved hardware acceleration detection.
 
 ## 9.0.0
 

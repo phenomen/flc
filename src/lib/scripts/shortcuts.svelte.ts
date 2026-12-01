@@ -12,12 +12,16 @@ async function toggleFullscreen() {
 }
 
 export async function registerShortcuts() {
-	await unregisterAll();
+	try {
+		await unregisterAll();
 
-	await register("CommandOrControl+F11", async (event) => {
-		//console.log(event.state);
-		if (event.state === "Pressed") {
-			await toggleFullscreen();
-		}
-	});
+		await register("CommandOrControl+F11", async (event) => {
+			//console.log(event.state);
+			if (event.state === "Pressed") {
+				await toggleFullscreen();
+			}
+		});
+	} catch (error) {
+		console.warn("Failed to register global shortcuts:", error);
+	}
 }
