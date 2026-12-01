@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FileCodeCornerIcon, FileDownIcon, FileUpIcon, TriangleAlertIcon } from "@lucide/svelte";
+	import { SaveIcon, FileDownIcon, FileUpIcon, TriangleAlertIcon } from "@lucide/svelte";
 	import { Button } from "@ui-sdk/svelte/button";
 	import {
 		Dialog,
@@ -74,7 +74,7 @@
 				{...props}
 				data-variant="ghost"
 				data-size="icon">
-				<FileCodeCornerIcon aria-hidden="true" />
+				<SaveIcon aria-hidden="true" />
 			</DialogTrigger>
 		{/snippet}
 	</Tip>
@@ -107,7 +107,7 @@
 		{:else}
 			<div class="heading">
 				<DialogTitle>Import or export servers</DialogTitle>
-				<DialogDescription>Save your server list to a file, or load one.</DialogDescription>
+				<DialogDescription>Save or load your server list.</DialogDescription>
 			</div>
 
 			<div class="choices">

@@ -1,6 +1,6 @@
 {
 	"name": "flc",
-	"version": "9.0.5",
+	"version": "9.0.6",
 	"description": "Foundry Lightweight Client",
 	"type": "module",
 	"scripts": {
@@ -20,7 +20,7 @@
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/geist": "^5.3.0",
 		"@fontsource-variable/geist-mono": "^5.3.0",
-		"@lucide/svelte": "^1.84.0",
+		"@lucide/svelte": "^1.85.0",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.4.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",
@@ -35,12 +35,12 @@
 		"eslint": "^10.16.0",
 		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-svelte": "^3.24.1",
-		"globals": "^17.14.0",
+		"globals": "^17.15.0",
 		"nanoid": "^6.0.2",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",
 		"svelte": "^5.59.2",
-		"svelte-check": "^4.7.8",
+		"svelte-check": "^4.7.9",
 		"tslib": "^2.9.1",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.74.0",
@@ -56,7 +56,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@ui-sdk/core": "0.1.0-beta.20",
-		"@ui-sdk/svelte": "0.1.0-beta.20"
+		"@ui-sdk/core": "0.1.0-beta.23",
+		"@ui-sdk/svelte": "0.1.0-beta.23"
 	}
 }

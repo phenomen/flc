@@ -44,8 +44,7 @@
 	aria-labelledby="servers-heading">
 	<div class="section-header">
 		<h2 id="servers-heading">Servers</h2>
-		<DialogTrigger
-			controller={editor}>
+		<DialogTrigger controller={editor}>
 			<PlusIcon aria-hidden="true" />
 			Add server
 		</DialogTrigger>
