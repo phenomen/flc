@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 9.0.6
+
+- Fixed AMD/Mesa hardware acceleration.
+- Fixed NVIDIA on Arch (CachyOS, Omarchy, etc).
+- Improve hardware acceleration detection.
+
 ## 9.0.0
 
 - Linux and macOS now use CEF (Chromium) instead of WebKitGTK / Safari WebView.
