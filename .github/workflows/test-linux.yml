@@ -18,12 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      # Linux uses CEF: GTK 4 to compile against, and patchelf + xvfb for the AppImage
-      # bundler, which runs the app headless to find the libraries Chromium loads.
+      # Linux uses CEF: GTK 4 to compile against, Mesa GLX/EGL + PulseAudio for AppImage
+      # bundling, and patchelf + xvfb for quick-sharun (which traces dlopened Chromium libs).
       - name: install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libgtk-4-dev libglx-mesa0 patchelf xvfb
+          sudo apt-get install -y libgtk-4-dev libglx-mesa0 libegl-mesa0 libpulse0 patchelf xvfb
 
       - name: install Rust stable
         uses: dtolnay/rust-toolchain@stable
