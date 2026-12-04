@@ -169,7 +169,7 @@
 		width: 0.5rem;
 		height: 0.5rem;
 		border-radius: 999px;
-		background: light-dark(#c9bfb2, #3a342e);
+		background: var(--indicator-idle);
 		transition: background-color 180ms var(--ease-out);
 
 		[data-state="online"] & {
