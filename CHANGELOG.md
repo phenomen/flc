@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 9.0.8
+
+- Added new color themes and adjusted existing ones. Fixes #145
+- Updated dependencies.
+
 ## 9.0.7
 
 - Fixed AMD/Mesa hardware acceleration (GLX and EGL).
