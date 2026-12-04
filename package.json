@@ -20,10 +20,10 @@
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/geist": "^5.3.0",
 		"@fontsource-variable/geist-mono": "^5.3.0",
-		"@lucide/svelte": "^1.85.0",
+		"@lucide/svelte": "^1.87.0",
 		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.4.1",
-		"@sveltejs/vite-plugin-svelte": "^7.3.2",
+		"@sveltejs/kit": "^3.5.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tauri-apps/api": "^3.0.0-alpha.3",
 		"@tauri-apps/cli": "^3.0.0-alpha.6",
 		"@tauri-apps/plugin-dialog": "^3.0.0-alpha.4",
@@ -37,14 +37,14 @@
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.15.0",
 		"nanoid": "^6.0.2",
-		"prettier": "^3.10.1",
+		"prettier": "^3.10.2",
 		"prettier-plugin-svelte": "^4.2.0",
-		"svelte": "^5.59.2",
+		"svelte": "^5.60.2",
 		"svelte-check": "^4.7.9",
 		"tslib": "^2.9.1",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.74.0",
-		"vite": "^8.4.0",
+		"vite": "^8.4.1",
 		"zod": "^4.6.7"
 	},
 	"trustedDependencies": [
@@ -56,7 +56,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@ui-sdk/core": "0.1.0-beta.23",
-		"@ui-sdk/svelte": "0.1.0-beta.23"
+		"@ui-sdk/core": "0.1.0-beta.24",
+		"@ui-sdk/svelte": "0.1.0-beta.24"
 	}
 }
