@@ -3,8 +3,8 @@ import * as z from "zod";
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
-import { ServerSchema, servers, type Server } from "#lib/scripts/servers.svelte.js";
-import { NodeserverSchema, nodeservers, type Nodeserver } from "#lib/scripts/nodeservers.svelte.js";
+import { ServerSchema, servers } from "#lib/scripts/servers.svelte.js";
+import { NodeserverSchema, nodeservers } from "#lib/scripts/nodeservers.svelte.js";
 
 export const ServerListSchema = z.object({
 	servers: z.array(ServerSchema),
@@ -68,8 +68,8 @@ function uniquifyIds<T extends { id: string }>(items: T[], existingIds: string[]
 
 export function serializeServerList(): ServerList {
 	return {
-		servers: $state.snapshot(servers.current) as Server[],
-		nodeservers: $state.snapshot(nodeservers.current) as Nodeserver[]
+		servers: $state.snapshot(servers.current),
+		nodeservers: $state.snapshot(nodeservers.current)
 	};
 }
 
@@ -130,10 +130,7 @@ export async function importServerList(): Promise<ImportResult> {
 
 		if (!selected) return { success: false, cancelled: true };
 
-		const path = Array.isArray(selected) ? selected[0] : selected;
-		if (!path) return { success: false, cancelled: true };
-
-		const contents = await invoke<string>("read_text_file", { path });
+		const contents = await invoke<string>("read_text_file", { path: selected });
 
 		let parsed: unknown;
 		try {

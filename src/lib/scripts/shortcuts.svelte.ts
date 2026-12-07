@@ -15,10 +15,11 @@ export async function registerShortcuts() {
 	try {
 		await unregisterAll();
 
-		await register("CommandOrControl+F11", async (event) => {
-			//console.log(event.state);
+		await register("CommandOrControl+F11", (event) => {
 			if (event.state === "Pressed") {
-				await toggleFullscreen();
+				toggleFullscreen().catch((error: unknown) => {
+					console.warn("Failed to toggle fullscreen:", error);
+				});
 			}
 		});
 	} catch (error) {

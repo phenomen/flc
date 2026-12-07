@@ -1,0 +1,27 @@
+# https://bun.com/docs/format
+[fmt]
+useTabs = true
+printWidth = 100
+trailingComma = "none"
+quoteProps = "consistent"
+singleAttributePerLine = true
+bracketSameLine = true
+ignorePatterns = [
+	"src-tauri/gen/",
+	"src-tauri/**/*.toml",
+	"dist/",
+	"public/",
+	".agents/",
+	"skills-lock.json"
+]
+
+# https://bun.com/docs/lint
+[lint]
+typeAware = true
+ignorePatterns = ["src-tauri/gen/", "dist/", "public/", ".agents/"]
+
+[lint.rules]
+"@typescript-eslint/no-unused-vars" = [
+	"error",
+	{ argsIgnorePattern = "^_", varsIgnorePattern = "^_", caughtErrorsIgnorePattern = "^_" }
+]
