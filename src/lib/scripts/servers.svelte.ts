@@ -4,14 +4,13 @@ import * as z from "zod";
 
 import { PersistedStore, STORE_FILES } from "#lib/scripts/storage.svelte.js";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const statusSchema = z.object({
-	active: z.boolean().optional(),
-	version: z.string().optional(),
-	world: z.string().optional(),
-	system: z.string().optional(),
-	users: z.number().optional(),
-	partner: z.string().optional()
+	active: z.boolean().optional().catch(undefined),
+	version: z.string().optional().catch(undefined),
+	world: z.string().optional().catch(undefined),
+	system: z.string().optional().catch(undefined),
+	users: z.number().optional().catch(undefined),
+	partner: z.string().optional().catch(undefined)
 });
 
 const PARTNERS = [
@@ -123,9 +122,9 @@ export async function getServerStatus(url: string) {
 		return;
 	}
 
-	const data: ServerStatus = await response.json();
+	const parsed = statusSchema.safeParse(await response.json());
 
-	return data;
+	return parsed.success ? parsed.data : undefined;
 }
 
 export function reorderServers(ids: string[]) {

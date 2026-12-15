@@ -1,6 +1,6 @@
 [package]
 name = "flc"
-version = "9.0.8"
+version = "9.0.9"
 description = "Foundry Lightweight Client"
 authors = ["phenomen"]
 license = "MIT"
@@ -47,6 +47,9 @@ rand = "^0.10.4"
 # with Foundry VTT.
 [target.'cfg(windows)'.dependencies]
 tauri-runtime-wry = { version = "3.0.0-alpha.6", features = ["devtools"] }
+# For the download save dialog. Keep both in step with the versions wry uses.
+webview2-com = "0.39"
+windows-core = "0.62"
 
 [target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
 tauri-runtime-cef = { version = "3.0.0-alpha.7", features = ["devtools"] }

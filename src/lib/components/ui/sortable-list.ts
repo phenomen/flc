@@ -70,9 +70,9 @@ const sortableList = definePrimitive({
 			}),
 			on: {
 				keydown: (event, { api, key }) => {
-					api.reorder.keydown(event as KeyboardEvent, key);
+					api.reorder.keydown(event, key);
 				},
-				pointerdown: (event, { api, key }) => api.reorder.pointerdown(event as PointerEvent, key)
+				pointerdown: (event, { api, key }) => api.reorder.pointerdown(event, key)
 			}
 		}),
 		instructions: slot({
