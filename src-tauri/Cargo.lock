@@ -1366,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "flc"
-version = "9.0.8"
+version = "9.0.9"
 dependencies = [
  "rand 0.10.5",
  "serde",
@@ -1382,6 +1382,8 @@ dependencies = [
  "tauri-runtime-cef",
  "tauri-runtime-wry",
  "tauri-utils",
+ "webview2-com",
+ "windows-core",
 ]
 
 [[package]]

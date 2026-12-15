@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 9.0.9
+
+- Exports and downloads now ask where to save the file instead of silently going to the default downloads folder. Fixes #148
+- Updated Chromium (CEF) to 156 on Linux and macOS.
+- Updated dependencies.
+
 ## 9.0.8
 
 - Added new color themes and adjusted existing ones. Fixes #145

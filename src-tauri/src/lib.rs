@@ -1,3 +1,5 @@
+mod downloads;
+
 use tauri::webview::{NewWindowResponse, WebviewWindowBuilder};
 use tauri::{AppHandle, Manager};
 
@@ -29,7 +31,7 @@ async fn open_webview(
         new_id = format!("foundry{}{}", sanitized_id, random_number);
     }
 
-    WebviewWindowBuilder::new(
+    let builder = WebviewWindowBuilder::new(
         &app,
         &new_id,
         tauri::WebviewUrl::External(url.parse().map_err(|e| format!("Invalid URL: {}", e))?),
@@ -50,9 +52,18 @@ async fn open_webview(
     .on_new_window(|_url, _features| {
         // Allow popup windows to open
         NewWindowResponse::Allow
-    })
-    .build()
-    .map_err(|e| format!("Failed to create webview: {}", e))?;
+    });
+
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
+    let builder = builder.on_download(downloads::accept);
+
+    let _window = builder
+        .build()
+        .map_err(|e| format!("Failed to create webview: {}", e))?;
+
+    #[cfg(target_os = "windows")]
+    downloads::ask_where_to_save(&_window)
+        .map_err(|e| format!("Failed to set up downloads: {}", e))?;
 
     Ok(())
 }
