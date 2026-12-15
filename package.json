@@ -18,12 +18,12 @@
 	"devDependencies": {
 		"@fontsource-variable/geist": "^5.3.1",
 		"@fontsource-variable/geist-mono": "^5.3.1",
-		"@lucide/svelte": "^1.88.0",
+		"@lucide/svelte": "^1.92.0",
 		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/kit": "^3.5.0",
+		"@sveltejs/kit": "^3.5.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
-		"@tauri-apps/api": "^3.0.0-alpha.3",
-		"@tauri-apps/cli": "^3.0.0-alpha.6",
+		"@tauri-apps/api": "^3.0.0-alpha.4",
+		"@tauri-apps/cli": "^3.0.0-alpha.7",
 		"@tauri-apps/plugin-dialog": "^3.0.0-alpha.4",
 		"@tauri-apps/plugin-global-shortcut": "^3.0.0-alpha.3",
 		"@tauri-apps/plugin-opener": "^3.0.0-alpha.3",
@@ -31,11 +31,11 @@
 		"@tauri-apps/plugin-store": "^3.0.0-alpha.3",
 		"@tauri-apps/plugin-updater": "^3.0.0-alpha.3",
 		"nanoid": "^6.0.2",
-		"svelte": "^5.60.2",
-		"svelte-check": "^4.7.9",
+		"svelte": "^5.61.1",
+		"svelte-check": "^4.8.1",
 		"tslib": "^2.9.1",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.1",
+		"vite": "^8.4.4",
 		"zod": "^4.6.7"
 	},
 	"trustedDependencies": [
@@ -47,7 +47,7 @@
 		"#lib/*": "./src/lib/*"
 	},
 	"dependencies": {
-		"@ui-sdk/core": "0.1.0-beta.24",
-		"@ui-sdk/svelte": "0.1.0-beta.24"
+		"@ui-sdk/core": "0.1.0-beta.25",
+		"@ui-sdk/svelte": "0.1.0-beta.25"
 	}
 }
