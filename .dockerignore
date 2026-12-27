@@ -1,0 +1,6 @@
+# Only the development Dockerfile is needed. Never send source, credentials,
+# local configuration, dependencies, or build outputs to the image builder.
+**
+!docker/
+!docker/dev/
+!docker/dev/Dockerfile

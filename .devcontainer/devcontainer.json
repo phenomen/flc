@@ -1,0 +1,11 @@
+{
+	"name": "FLC-IC development",
+	"dockerComposeFile": "../compose.yaml",
+	"service": "dev",
+	"workspaceFolder": "/workspace",
+	"remoteUser": "dev",
+	"updateRemoteUserUID": false,
+	"overrideCommand": false,
+	"shutdownAction": "stopCompose",
+	"postCreateCommand": "bun install --frozen-lockfile"
+}

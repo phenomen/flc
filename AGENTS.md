@@ -60,3 +60,12 @@ Until the owner accepts P0, do not implement the production importer, database, 
 ## Documentation and communication
 
 Use English identifiers and follow existing source conventions. Communicate task summaries and manual instructions in Russian. Keep PRD and TECH_DESIGN changes explicit and reviewable. Never include secrets or machine-specific private paths in committed configuration.
+
+## Docker-first Development
+
+- Use the `dev` service in `compose.yaml`; see `dev-docs/DEVELOPMENT.md` for setup and known baseline issues.
+- Install dependencies, run frontend checks and builds, and run platform-independent Rust checks inside the container.
+- Do not install development dependencies on the Windows host without separate approval.
+- Keep platform-specific Linux dependencies and build outputs in the Compose named volumes. Never mix Linux and Windows `node_modules`, Cargo targets, or generated schemas. The portable frontend `build/` directory must be regenerated for the active build; do not run builds for different platforms concurrently in one checkout.
+- Windows baseline builds are planned through GitHub Actions. Test WebView2 on a real Windows system; Linux checks do not replace Windows integration tests.
+- Preserve the application manifests, lockfiles, runtime selection and existing checks when diagnosing environment failures. Report baseline failures without bypassing them.

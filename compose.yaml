@@ -1,0 +1,31 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/dev/Dockerfile
+    init: true
+    user: "10001:10001"
+    working_dir: /workspace
+    command: ["sleep", "infinity"]
+    stdin_open: true
+    tty: true
+    ports:
+      - "127.0.0.1:1420:1420"
+    volumes:
+      - .:/workspace
+      - node_modules:/workspace/node_modules
+      - bun_cache:/home/dev/.bun/install/cache
+      - cargo_registry:/home/dev/.cargo/registry
+      - cargo_git:/home/dev/.cargo/git
+      - rust_target:/workspace/src-tauri/target
+      - svelte_kit:/workspace/.svelte-kit
+      - tauri_gen:/workspace/src-tauri/gen
+
+volumes:
+  node_modules:
+  bun_cache:
+  cargo_registry:
+  cargo_git:
+  rust_target:
+  svelte_kit:
+  tauri_gen:
