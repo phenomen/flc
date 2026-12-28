@@ -8,7 +8,8 @@ export async function openWebview(url: string, id: string, title: string) {
 			url,
 			id,
 			title,
-			incognito: incognito.current
+			incognito: incognito.current,
+			devicePixelRatio: window.devicePixelRatio
 		});
 	} catch (error) {
 		console.error("Failed to open webview:", error);

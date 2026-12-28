@@ -63,7 +63,7 @@
 				if (isTheme(value)) colorScheme.set(value, { reason: "press", event: details.event });
 			}}>
 			{#each themes as option (option.value)}
-				{@const Icon = option.icon}
+				{const Icon = $derived(option.icon)}
 				<MenuRadioItem
 					value={option.value}
 					closeOnSelect>
