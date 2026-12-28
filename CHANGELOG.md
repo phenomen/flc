@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## 9.0.10
+
+- Fixed the user dropdown not opening on the login page on Linux. Fixes #150
+- Fixed server windows opening smaller than Foundry's minimum size on scaled Linux displays. Fixes #151
+- Server windows now open on the same display as FLC. Fixes #154
+- Updated dependencies.
+
 ## 9.0.9
 
 - Exports and downloads now ask where to save the file instead of silently going to the default downloads folder. Fixes #148

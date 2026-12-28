@@ -1,23 +1,16 @@
-// Linux with CEF on X11: native <select> dropdowns are rendered as Views popup windows that
-// get dismissed as soon as they map (CEF issue #3979, fixed upstream only after CEF 156).
-// Opting every select into Chromium's in-page picker keeps the dropdown inside the page and
-// avoids the native popup window entirely.
+// Workaround for native <select> popups closing as soon as they open with CEF on X11:
+// https://github.com/chromiumembedded/cef/issues/3979
+// Chromium's in-page picker needs no popup window. List boxes (`multiple`) never open a popup, so
+// they keep their native look. CEF 158 is still affected and 160 only partly fixed: before removing
+// this, check that long lists stay open too.
 (() => {
-	const id = "flc-linux-select-dropdown-fix";
-	if (document.getElementById(id)) return;
-
 	const inject = () => {
-		if (document.getElementById(id)) return;
-
 		const style = document.createElement("style");
-		style.id = id;
-		style.textContent = "select, ::picker(select) { appearance: base-select !important; }";
-
-		const parent = document.head || document.documentElement;
-		if (parent) parent.append(style);
+		style.textContent =
+			"select:not([multiple]), ::picker(select) { appearance: base-select !important; }";
+		(document.head ?? document.documentElement).append(style);
 	};
 
-	if (document.head) inject();
-	else if (document.documentElement) inject();
+	if (document.documentElement) inject();
 	else document.addEventListener("DOMContentLoaded", inject, { once: true });
 })();
