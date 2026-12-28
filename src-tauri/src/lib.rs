@@ -57,6 +57,11 @@ async fn open_webview(
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     let builder = builder.on_download(downloads::accept);
 
+    // CEF's native <select> popups are dismissed immediately on Linux X11, see
+    // `linux-select-dropdown.js`.
+    #[cfg(target_os = "linux")]
+    let builder = builder.initialization_script(include_str!("linux-select-dropdown.js"));
+
     let _window = builder
         .build()
         .map_err(|e| format!("Failed to create webview: {}", e))?;
