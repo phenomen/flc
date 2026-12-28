@@ -54,6 +54,9 @@ windows-core = "0.62"
 [target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
 tauri-runtime-cef = { version = "3.0.0-alpha.7", features = ["devtools"] }
 
+[target.'cfg(target_os = "linux")'.dependencies]
+x11-dl = "2.21"
+
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "3.0.0-alpha.3"
 tauri-plugin-updater = "3.0.0-alpha.3"

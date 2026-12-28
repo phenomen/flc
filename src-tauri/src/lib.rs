@@ -13,6 +13,168 @@ fn write_text_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| format!("Failed to write file: {e}"))
 }
 
+/// Tracks the focused FLC window so the paste shortcut is only grabbed while one of our windows
+/// is active.
+#[cfg(target_os = "linux")]
+struct PasteFocusState {
+    sender: std::sync::mpsc::Sender<(String, bool)>,
+    last_focused: std::sync::Arc<std::sync::Mutex<Option<String>>>,
+}
+
+/// Reads CLIPBOARD as UTF-8 text from X11. Waiting on our own X connection works for clipboard
+/// owners that answer asynchronously, such as the XWayland bridge to Wayland applications.
+#[cfg(target_os = "linux")]
+fn read_clipboard_text() -> Option<String> {
+    use std::ffi::CString;
+    use std::os::raw::{c_int, c_uchar, c_ulong};
+    use std::time::{Duration, Instant};
+
+    let xlib = x11_dl::xlib::Xlib::open().ok()?;
+    unsafe {
+        let display = (xlib.XOpenDisplay)(std::ptr::null());
+        if display.is_null() {
+            return None;
+        }
+        let root = (xlib.XDefaultRootWindow)(display);
+        let window = (xlib.XCreateSimpleWindow)(display, root, 0, 0, 1, 1, 0, 0, 0);
+        let atom = |name: &str| -> Option<c_ulong> {
+            let name = CString::new(name).ok()?;
+            let atom = (xlib.XInternAtom)(display, name.as_ptr(), 0);
+            (atom != 0).then_some(atom)
+        };
+
+        let result = (|| -> Option<String> {
+            let clipboard = atom("CLIPBOARD")?;
+            let property = atom("FLC_CLIPBOARD")?;
+            for target_name in ["UTF8_STRING", "text/plain;charset=utf-8", "STRING"] {
+                let Some(target) = atom(target_name) else {
+                    continue;
+                };
+                if (xlib.XConvertSelection)(display, clipboard, target, property, window, 0) == 0 {
+                    continue;
+                }
+                (xlib.XFlush)(display);
+
+                let deadline = Instant::now() + Duration::from_millis(300);
+                loop {
+                    let mut event: x11_dl::xlib::XEvent = std::mem::zeroed();
+                    if (xlib.XCheckTypedWindowEvent)(
+                        display,
+                        window,
+                        x11_dl::xlib::SelectionNotify,
+                        &mut event,
+                    ) != 0
+                    {
+                        let selection = event.selection;
+                        if selection.property == 0 {
+                            break;
+                        }
+
+                        let mut actual_type: c_ulong = 0;
+                        let mut actual_format: c_int = 0;
+                        let mut nitems: c_ulong = 0;
+                        let mut bytes_after: c_ulong = 0;
+                        let mut data: *mut c_uchar = std::ptr::null_mut();
+                        let status = (xlib.XGetWindowProperty)(
+                            display,
+                            window,
+                            property,
+                            0,
+                            262144,
+                            1,
+                            x11_dl::xlib::AnyPropertyType as c_ulong,
+                            &mut actual_type,
+                            &mut actual_format,
+                            &mut nitems,
+                            &mut bytes_after,
+                            &mut data,
+                        );
+                        if status == x11_dl::xlib::Success as c_int && !data.is_null() {
+                            let text = if actual_format == 8 {
+                                Some(
+                                    String::from_utf8_lossy(std::slice::from_raw_parts(
+                                        data,
+                                        nitems as usize,
+                                    ))
+                                    .into_owned(),
+                                )
+                            } else {
+                                None
+                            };
+                            (xlib.XFree)(data.cast());
+                            if let Some(text) = text
+                                && !text.is_empty()
+                            {
+                                return Some(text);
+                            }
+                        } else if !data.is_null() {
+                            (xlib.XFree)(data.cast());
+                        }
+                        break;
+                    }
+
+                    if Instant::now() >= deadline {
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+            }
+            None
+        })();
+
+        (xlib.XDestroyWindow)(display, window);
+        (xlib.XCloseDisplay)(display);
+        result
+    }
+}
+
+/// Inserts OS clipboard text into the focused FLC window. CEF's native paste on Linux uses the
+/// external message pump, whose clipboard selection wait returns before slow (for example
+/// Wayland-bridged) clipboard owners respond, so Ctrl+V has to be handled outside the page.
+#[cfg(target_os = "linux")]
+fn paste_clipboard_into_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    let state = app.state::<PasteFocusState>();
+    let last_focused = state.last_focused.lock().ok().and_then(|label| label.clone());
+    let window = last_focused
+        .and_then(|label| app.get_webview_window(&label))
+        .or_else(|| {
+            app.webview_windows()
+                .into_iter()
+                .find(|(_, window)| window.is_focused().unwrap_or(false))
+                .map(|(_, window)| window)
+        });
+    let Some(window) = window else {
+        return;
+    };
+
+    let Some(text) = read_clipboard_text() else {
+        return;
+    };
+    let Ok(text_json) = serde_json::to_string(&text) else {
+        return;
+    };
+
+    let script = format!(
+        r#"(function(text) {{
+            const element = document.activeElement;
+            if (!element) return;
+            if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {{
+                const start = element.selectionStart ?? element.value.length;
+                const end = element.selectionEnd ?? start;
+                element.setRangeText(text, start, end, "end");
+                element.dispatchEvent(
+                    new InputEvent("input", {{ bubbles: true, inputType: "insertText", data: text }})
+                );
+                return;
+            }}
+            if (element instanceof HTMLElement && element.isContentEditable) {{
+                document.execCommand("insertText", false, text);
+            }}
+        }})({text_json});"#
+    );
+    let _ = window.eval(script);
+}
+
 #[tauri::command]
 async fn open_webview(
     app: AppHandle,
@@ -174,7 +336,19 @@ pub fn run() {
         }
     }
 
-    tauri::Builder::default()
+    #[cfg(target_os = "linux")]
+    let (paste_sender, paste_receiver) = std::sync::mpsc::channel::<(String, bool)>();
+    #[cfg(target_os = "linux")]
+    let paste_last_focused = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
+
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.manage(PasteFocusState {
+        sender: paste_sender,
+        last_focused: paste_last_focused,
+    });
+
+    builder
         .runtime(webview_runtime())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
@@ -182,6 +356,57 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .setup(move |app| {
+            #[cfg(target_os = "linux")]
+            {
+                use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+
+                let handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    let mut focused = std::collections::HashSet::new();
+                    while let Ok((label, is_focused)) = paste_receiver.recv() {
+                        let was_active = !focused.is_empty();
+                        if is_focused {
+                            focused.insert(label);
+                        } else {
+                            focused.remove(&label);
+                        }
+                        let is_active = !focused.is_empty();
+
+                        if is_active && !was_active {
+                            let _ = handle.global_shortcut().on_shortcut(
+                                "CommandOrControl+V",
+                                |app, _, event| {
+                                    if event.state == ShortcutState::Pressed {
+                                        let app = app.clone();
+                                        std::thread::spawn(move || {
+                                            paste_clipboard_into_window(&app);
+                                        });
+                                    }
+                                },
+                            );
+                        } else if !is_active && was_active {
+                            let _ = handle.global_shortcut().unregister("CommandOrControl+V");
+                        }
+                    }
+                });
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            #[cfg(target_os = "linux")]
+            if let tauri::WindowEvent::Focused(focused) = event {
+                let state = window.app_handle().state::<PasteFocusState>();
+                if *focused {
+                    if let Ok(mut last_focused) = state.last_focused.lock() {
+                        *last_focused = Some(window.label().to_string());
+                    }
+                }
+                let _ = state
+                    .sender
+                    .send((window.label().to_string(), *focused));
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             open_webview,
             read_text_file,

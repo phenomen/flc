@@ -1384,6 +1384,7 @@ dependencies = [
  "tauri-utils",
  "webview2-com",
  "windows-core",
+ "x11-dl",
 ]
 
 [[package]]
