@@ -100,6 +100,10 @@ async fn open_webview(
     let builder =
         builder.initialization_script_for_all_frames(include_str!("linux-select-dropdown.js"));
 
+    #[cfg(target_os = "windows")]
+    let builder =
+        builder.initialization_script_for_all_frames(include_str!("windows-disable-spellcheck.js"));
+
     let window = builder
         .build()
         .map_err(|e| format!("Failed to create webview: {}", e))?;
@@ -131,12 +135,17 @@ fn webview_runtime() -> tauri_runtime_wry::Wry {
 /// macOS and Linux: Chromium, through CEF, shipped with the app.
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn webview_runtime() -> tauri_runtime_cef::Cef {
-    // The same switches Windows passes to WebView2 in `run`, so Foundry behaves alike everywhere.
-    tauri_runtime_cef::Cef::default().command_line_args([
-        ("force_high_performance_gpu", None::<&str>),
-        ("allow-insecure-localhost", None),
-        ("allow-running-insecure-content", None),
-    ])
+    tauri_runtime_cef::Cef::default()
+        .spell_checking(false)
+        // Without the `--`, switches are passed as plain arguments, which Chromium ignores.
+        .command_line_args([
+            // The same switches Windows passes to WebView2 in `run`, so Foundry behaves alike.
+            ("--force-high-performance-gpu", None::<&str>),
+            ("--allow-insecure-localhost", None),
+            ("--allow-running-insecure-content", None),
+            // Keep out the extensions installed system-wide for Chrome and Chromium.
+            ("--disable-extensions", None),
+        ])
 }
 
 #[cfg(not(mobile))]
