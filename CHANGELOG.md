@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 9.0.11
+
+- Disabled the spell checker in Foundry windows.
+- Browser extensions installed system-wide are no longer loaded on Linux and macOS.
+- Fixed the high-performance GPU, insecure localhost and mixed content options having no effect on Linux and macOS.
+
 ## 9.0.10
 
 - Fixed the user dropdown not opening on the login page on Linux. Fixes #150
