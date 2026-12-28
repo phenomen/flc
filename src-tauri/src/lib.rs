@@ -49,6 +49,111 @@ fn cef_device_scale_factor() -> f64 {
     ((xft_dpi / 96.0 * 64.0).floor().max(64.0) / 64.0).max(1.0)
 }
 
+#[cfg(target_os = "linux")]
+fn x11_cardinal_property(
+    xlib: &x11_dl::xlib::Xlib,
+    display: *mut x11_dl::xlib::Display,
+    window: x11_dl::xlib::Window,
+    name: &str,
+) -> Option<Vec<i64>> {
+    use std::ffi::CString;
+    use std::os::raw::{c_int, c_long, c_uchar, c_ulong};
+
+    let name = CString::new(name).ok()?;
+    unsafe {
+        let atom = (xlib.XInternAtom)(display, name.as_ptr(), 0);
+        if atom == 0 {
+            return None;
+        }
+
+        let mut actual_type: c_ulong = 0;
+        let mut actual_format: c_int = 0;
+        let mut nitems: c_ulong = 0;
+        let mut bytes_after: c_ulong = 0;
+        let mut data: *mut c_uchar = std::ptr::null_mut();
+        let status = (xlib.XGetWindowProperty)(
+            display,
+            window,
+            atom,
+            0,
+            256,
+            0,
+            x11_dl::xlib::XA_CARDINAL,
+            &mut actual_type,
+            &mut actual_format,
+            &mut nitems,
+            &mut bytes_after,
+            &mut data,
+        );
+
+        if status != x11_dl::xlib::Success as c_int || data.is_null() {
+            return None;
+        }
+
+        let values = if actual_type == x11_dl::xlib::XA_CARDINAL as c_ulong
+            && actual_format == 32
+            && bytes_after == 0
+        {
+            Some(std::slice::from_raw_parts(data.cast::<c_long>(), nitems as usize).to_vec())
+        } else {
+            None
+        };
+
+        (xlib.XFree)(data.cast());
+        values
+    }
+}
+
+/// Per-monitor working area from GTK's `_GTK_WORKAREAS_D*` root property. Unlike
+/// `_NET_WORKAREA` (which Tauri's monitor API intersects with the monitor bounds), this property
+/// correctly accounts for the GNOME top bar on each monitor.
+#[cfg(target_os = "linux")]
+fn gtk_work_area_for_monitor(monitor: &tauri::Monitor) -> Option<(i32, i32, u32, u32)> {
+    let xlib = x11_dl::xlib::Xlib::open().ok()?;
+    unsafe {
+        let display = (xlib.XOpenDisplay)(std::ptr::null());
+        if display.is_null() {
+            return None;
+        }
+
+        let root = (xlib.XDefaultRootWindow)(display);
+        let desktop = x11_cardinal_property(&xlib, display, root, "_NET_CURRENT_DESKTOP")
+            .and_then(|values| values.first().copied())
+            .and_then(|desktop| usize::try_from(desktop).ok())
+            .unwrap_or(0);
+        let values =
+            x11_cardinal_property(&xlib, display, root, &format!("_GTK_WORKAREAS_D{desktop}"));
+        (xlib.XCloseDisplay)(display);
+
+        let values = values?;
+        let monitor_position = *monitor.position();
+        let monitor_size = *monitor.size();
+        let monitor_left = monitor_position.x;
+        let monitor_top = monitor_position.y;
+        let monitor_right = monitor_left.saturating_add(monitor_size.width as i32);
+        let monitor_bottom = monitor_top.saturating_add(monitor_size.height as i32);
+
+        let mut best = None;
+        let mut best_overlap = 0i64;
+        for rect in values.chunks_exact(4) {
+            let (x, y, width, height) =
+                (rect[0] as i32, rect[1] as i32, rect[2] as u32, rect[3] as u32);
+            let left = x.max(monitor_left);
+            let top = y.max(monitor_top);
+            let right = x.saturating_add(width as i32).min(monitor_right);
+            let bottom = y.saturating_add(height as i32).min(monitor_bottom);
+            if right > left && bottom > top {
+                let overlap = (right - left) as i64 * (bottom - top) as i64;
+                if overlap > best_overlap {
+                    best_overlap = overlap;
+                    best = Some((x, y, width, height));
+                }
+            }
+        }
+        best
+    }
+}
+
 /// Initial size for a Foundry window, in Tauri's logical pixels. Uses the usual 1280x800 CSS
 /// viewport when the monitor's work area can fit it, shrinking it otherwise, and accounts for
 /// CEF's separate device scale factor on Linux.
@@ -56,7 +161,7 @@ fn cef_device_scale_factor() -> f64 {
 fn initial_window_size(app: &AppHandle) -> (f64, f64) {
     const DEFAULT_WIDTH: f64 = 1280.0;
     const DEFAULT_HEIGHT: f64 = 800.0;
-    // Rough room for the window manager's title bar, in physical pixels.
+    // Room for the window manager's title bar, in physical pixels.
     const TITLEBAR_HEIGHT: f64 = 40.0;
 
     let scale = cef_device_scale_factor();
@@ -70,10 +175,19 @@ fn initial_window_size(app: &AppHandle) -> (f64, f64) {
     let mut css_height = DEFAULT_HEIGHT;
 
     if let Some(monitor) = monitor {
-        let work_area = monitor.work_area().size;
-        if work_area.width > 0 && work_area.height > 0 {
-            let available_width = work_area.width as f64 / scale;
-            let available_height = (work_area.height as f64 - TITLEBAR_HEIGHT * runtime_scale)
+        let (_, _, work_width, work_height) = gtk_work_area_for_monitor(&monitor)
+            .unwrap_or_else(|| {
+                let work_area = monitor.work_area();
+                (
+                    work_area.position.x,
+                    work_area.position.y,
+                    work_area.size.width,
+                    work_area.size.height,
+                )
+            });
+        if work_width > 0 && work_height > 0 {
+            let available_width = work_width as f64 / scale;
+            let available_height = (work_height as f64 - TITLEBAR_HEIGHT * runtime_scale)
                 .max(1.0)
                 / scale;
             css_width = css_width.min(available_width);
