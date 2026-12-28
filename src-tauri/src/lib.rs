@@ -16,6 +16,7 @@ fn write_text_file(path: String, contents: String) -> Result<(), String> {
 #[tauri::command]
 async fn open_webview(
     app: AppHandle,
+    source: tauri::Window,
     url: String,
     id: String,
     title: String,
@@ -30,6 +31,22 @@ async fn open_webview(
         let random_number = rand::random::<u32>() % 1000000;
         new_id = format!("foundry{}{}", sanitized_id, random_number);
     }
+
+    // Open on the display the Join button was clicked from instead of always on the primary one.
+    let target_monitor = source
+        .current_monitor()
+        .ok()
+        .flatten()
+        .or_else(|| app.primary_monitor().ok().flatten());
+    let target_position = target_monitor.as_ref().map(|monitor| {
+        let scale = monitor.scale_factor().max(1.0);
+        let position = monitor.position();
+        let size = monitor.size();
+        (
+            (position.x as f64 + size.width as f64 / 2.0) / scale,
+            (position.y as f64 + size.height as f64 / 2.0) / scale,
+        )
+    });
 
     let builder = WebviewWindowBuilder::new(
         &app,
@@ -56,6 +73,14 @@ async fn open_webview(
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     let builder = builder.on_download(downloads::accept);
+
+    // Supplying a position inside the source window's monitor makes `center()` pick that
+    // monitor, since the runtime chooses the monitor containing the requested position.
+    let builder = if let Some((x, y)) = target_position {
+        builder.position(x, y)
+    } else {
+        builder
+    };
 
     let _window = builder
         .build()
