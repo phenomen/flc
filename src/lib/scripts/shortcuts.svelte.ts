@@ -1,5 +1,5 @@
 import { getAllWindows } from "@tauri-apps/api/window";
-import { register, unregisterAll } from "@tauri-apps/plugin-global-shortcut";
+import { register, unregister } from "@tauri-apps/plugin-global-shortcut";
 
 async function toggleFullscreen() {
 	const windows = await getAllWindows();
@@ -13,7 +13,7 @@ async function toggleFullscreen() {
 
 export async function registerShortcuts() {
 	try {
-		await unregisterAll();
+		await unregister("CommandOrControl+F11").catch(() => {});
 
 		await register("CommandOrControl+F11", (event) => {
 			if (event.state === "Pressed") {

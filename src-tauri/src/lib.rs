@@ -13,10 +13,10 @@ fn write_text_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| format!("Failed to write file: {e}"))
 }
 
-/// Tracks focused Foundry windows so the paste shortcut is only grabbed while one of them is
-/// active.
+/// Tracks the focused FLC window so the paste shortcut is only grabbed while one of our windows
+/// is active.
 #[cfg(target_os = "linux")]
-struct FoundryFocusState {
+struct PasteFocusState {
     sender: std::sync::mpsc::Sender<(String, bool)>,
     last_focused: std::sync::Arc<std::sync::Mutex<Option<String>>>,
 }
@@ -128,21 +128,19 @@ fn read_clipboard_text() -> Option<String> {
     }
 }
 
-/// Inserts OS clipboard text into the focused Foundry window. CEF's native paste on Linux uses
-/// the external message pump, whose clipboard selection wait returns before slow (for example
+/// Inserts OS clipboard text into the focused FLC window. CEF's native paste on Linux uses the
+/// external message pump, whose clipboard selection wait returns before slow (for example
 /// Wayland-bridged) clipboard owners respond, so Ctrl+V has to be handled outside the page.
 #[cfg(target_os = "linux")]
-fn paste_clipboard_into_foundry<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
-    let state = app.state::<FoundryFocusState>();
+fn paste_clipboard_into_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    let state = app.state::<PasteFocusState>();
     let last_focused = state.last_focused.lock().ok().and_then(|label| label.clone());
     let window = last_focused
         .and_then(|label| app.get_webview_window(&label))
         .or_else(|| {
             app.webview_windows()
                 .into_iter()
-                .find(|(label, window)| {
-                    label.starts_with("foundry") && window.is_focused().unwrap_or(false)
-                })
+                .find(|(_, window)| window.is_focused().unwrap_or(false))
                 .map(|(_, window)| window)
         });
     let Some(window) = window else {
@@ -275,7 +273,19 @@ pub fn run() {
         }
     }
 
-    tauri::Builder::default()
+    #[cfg(target_os = "linux")]
+    let (paste_sender, paste_receiver) = std::sync::mpsc::channel::<(String, bool)>();
+    #[cfg(target_os = "linux")]
+    let paste_last_focused = std::sync::Arc::new(std::sync::Mutex::new(None::<String>));
+
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "linux")]
+    let builder = builder.manage(PasteFocusState {
+        sender: paste_sender,
+        last_focused: paste_last_focused,
+    });
+
+    builder
         .runtime(webview_runtime())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
@@ -283,17 +293,15 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .setup(|app| {
+        .setup(move |app| {
             #[cfg(target_os = "linux")]
             {
                 use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
 
                 let handle = app.handle().clone();
-                let (sender, receiver) = std::sync::mpsc::channel::<(String, bool)>();
-                let last_focused = std::sync::Arc::new(std::sync::Mutex::new(None));
                 std::thread::spawn(move || {
                     let mut focused = std::collections::HashSet::new();
-                    while let Ok((label, is_focused)) = receiver.recv() {
+                    while let Ok((label, is_focused)) = paste_receiver.recv() {
                         let was_active = !focused.is_empty();
                         if is_focused {
                             focused.insert(label);
@@ -309,7 +317,7 @@ pub fn run() {
                                     if event.state == ShortcutState::Pressed {
                                         let app = app.clone();
                                         std::thread::spawn(move || {
-                                            paste_clipboard_into_foundry(&app);
+                                            paste_clipboard_into_window(&app);
                                         });
                                     }
                                 },
@@ -319,19 +327,13 @@ pub fn run() {
                         }
                     }
                 });
-                app.manage(FoundryFocusState {
-                    sender,
-                    last_focused,
-                });
             }
             Ok(())
         })
         .on_window_event(|window, event| {
             #[cfg(target_os = "linux")]
-            if let tauri::WindowEvent::Focused(focused) = event
-                && window.label().starts_with("foundry")
-            {
-                let state = window.app_handle().state::<FoundryFocusState>();
+            if let tauri::WindowEvent::Focused(focused) = event {
+                let state = window.app_handle().state::<PasteFocusState>();
                 if *focused {
                     if let Ok(mut last_focused) = state.last_focused.lock() {
                         *last_focused = Some(window.label().to_string());
