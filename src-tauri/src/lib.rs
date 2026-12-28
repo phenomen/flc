@@ -13,6 +13,80 @@ fn write_text_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| format!("Failed to write file: {e}"))
 }
 
+/// CEF on Linux uses Chromium's X11 display scale (derived from the X resource `Xft.dpi`)
+/// rather than the GTK scale Tauri sizes windows with. That mismatch shrinks CSS viewports on
+/// scaled displays (e.g. 1280x800 physical becomes 988x618 CSS at 125 DPI), which is below
+/// Foundry's 1024x768 minimum. Returns CEF's device scale factor, quantized to 1/64 like
+/// Chromium does.
+#[cfg(target_os = "linux")]
+fn cef_device_scale_factor() -> f64 {
+    use std::ffi::CStr;
+
+    let xft_dpi = (|| -> Option<f64> {
+        let xlib = x11_dl::xlib::Xlib::open().ok()?;
+        unsafe {
+            let display = (xlib.XOpenDisplay)(std::ptr::null());
+            if display.is_null() {
+                return None;
+            }
+
+            let resources = (xlib.XResourceManagerString)(display);
+            let dpi = if resources.is_null() {
+                None
+            } else {
+                CStr::from_ptr(resources).to_string_lossy().lines().find_map(|line| {
+                    let (key, value) = line.split_once(':')?;
+                    (key.trim() == "Xft.dpi").then(|| value.trim().parse::<f64>().ok()).flatten()
+                })
+            };
+
+            (xlib.XCloseDisplay)(display);
+            dpi
+        }
+    })()
+    .unwrap_or(96.0);
+
+    ((xft_dpi / 96.0 * 64.0).floor().max(64.0) / 64.0).max(1.0)
+}
+
+/// Initial size for a Foundry window, in Tauri's logical pixels. Uses the usual 1280x800 CSS
+/// viewport when the monitor's work area can fit it, shrinking it otherwise, and accounts for
+/// CEF's separate device scale factor on Linux.
+#[cfg(target_os = "linux")]
+fn initial_window_size(app: &AppHandle) -> (f64, f64) {
+    const DEFAULT_WIDTH: f64 = 1280.0;
+    const DEFAULT_HEIGHT: f64 = 800.0;
+    // Rough room for the window manager's title bar, in physical pixels.
+    const TITLEBAR_HEIGHT: f64 = 40.0;
+
+    let scale = cef_device_scale_factor();
+    let monitor = app.primary_monitor().ok().flatten();
+    let runtime_scale = monitor
+        .as_ref()
+        .map(|monitor| monitor.scale_factor().max(1.0))
+        .unwrap_or(1.0);
+
+    let mut css_width = DEFAULT_WIDTH;
+    let mut css_height = DEFAULT_HEIGHT;
+
+    if let Some(monitor) = monitor {
+        let work_area = monitor.work_area().size;
+        if work_area.width > 0 && work_area.height > 0 {
+            let available_width = work_area.width as f64 / scale;
+            let available_height = (work_area.height as f64 - TITLEBAR_HEIGHT * runtime_scale)
+                .max(1.0)
+                / scale;
+            css_width = css_width.min(available_width);
+            css_height = css_height.min(available_height);
+        }
+    }
+
+    (
+        css_width * scale / runtime_scale,
+        css_height * scale / runtime_scale,
+    )
+}
+
 #[tauri::command]
 async fn open_webview(
     app: AppHandle,
@@ -44,7 +118,6 @@ async fn open_webview(
     .focused(true)
     .general_autofill_enabled(false)
     .incognito(incognito)
-    .inner_size(1280.0, 800.0)
     .maximizable(true)
     .minimizable(true)
     .resizable(true)
@@ -53,6 +126,15 @@ async fn open_webview(
         // Allow popup windows to open
         NewWindowResponse::Allow
     });
+
+    #[cfg(target_os = "linux")]
+    let builder = {
+        let (width, height) = initial_window_size(&app);
+        builder.inner_size(width, height)
+    };
+
+    #[cfg(not(target_os = "linux"))]
+    let builder = builder.inner_size(1280.0, 800.0);
 
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     let builder = builder.on_download(downloads::accept);
